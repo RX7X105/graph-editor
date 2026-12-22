@@ -1,0 +1,233 @@
+Option Explicit
+
+Private mButtonHandlers As Collection
+Private mLoading As Boolean
+
+Private Sub UserForm_Initialize()
+    Me.Caption = "グラフ編集ツール - 第1版"
+    Me.Width = 780
+    Me.Height = 510
+    Me.StartUpPosition = 1
+    BuildInterface
+    LoadCharts
+End Sub
+
+Private Sub BuildInterface()
+    Dim c As MSForms.Control
+    Set mButtonHandlers = New Collection
+
+    Set c = Me.Controls.Add("Forms.Label.1", "lblCharts")
+    c.Caption = "対象グラフ（複数選択可）": c.Left = 12: c.Top = 12: c.Width = 350: c.Height = 18
+
+    Set c = Me.Controls.Add("Forms.ListBox.1", "lstCharts")
+    c.Left = 12: c.Top = 34: c.Width = 360: c.Height = 180
+    c.MultiSelect = fmMultiSelectMulti: c.ColumnCount = 3
+    c.ColumnWidths = "240 pt;0 pt;0 pt"
+
+    Set c = Me.Controls.Add("Forms.Label.1", "lblSeries")
+    c.Caption = "系列（複数選択可）": c.Left = 390: c.Top = 12: c.Width = 350: c.Height = 18
+
+    Set c = Me.Controls.Add("Forms.ListBox.1", "lstSeries")
+    c.Left = 390: c.Top = 34: c.Width = 360: c.Height = 180
+    c.MultiSelect = fmMultiSelectMulti: c.ColumnCount = 4
+    c.ColumnWidths = "240 pt;0 pt;0 pt;0 pt"
+
+    Set c = Me.Controls.Add("Forms.Label.1", "lblApply")
+    c.Caption = "選択した系列に一括適用する項目": c.Left = 12: c.Top = 230: c.Width = 350: c.Height = 18
+
+    Set c = Me.Controls.Add("Forms.CheckBox.1", "chkLine")
+    c.Caption = "線の太さを変更": c.Left = 18: c.Top = 260: c.Width = 140: c.Value = True
+    Set c = Me.Controls.Add("Forms.TextBox.1", "txtLineWeight")
+    c.Left = 165: c.Top = 258: c.Width = 55: c.Text = "1.5"
+    Set c = Me.Controls.Add("Forms.Label.1", "lblPt")
+    c.Caption = "pt": c.Left = 225: c.Top = 260: c.Width = 30
+
+    Set c = Me.Controls.Add("Forms.CheckBox.1", "chkMarker")
+    c.Caption = "マーカーサイズを変更": c.Left = 18: c.Top = 294: c.Width = 160: c.Value = False
+    Set c = Me.Controls.Add("Forms.TextBox.1", "txtMarkerSize")
+    c.Left = 185: c.Top = 292: c.Width = 55: c.Text = "7"
+    Set c = Me.Controls.Add("Forms.Label.1", "lblSize")
+    c.Caption = "ポイント": c.Left = 245: c.Top = 294: c.Width = 60
+
+    AddActionButton "cmdRefresh", "一覧を更新", 12, 350, 90
+    AddActionButton "cmdLoadSeries", "選択グラフの系列を表示", 110, 350, 155
+    AddActionButton "cmdSelectAllCharts", "グラフ全選択", 275, 350, 100
+    AddActionButton "cmdSelectAllSeries", "系列全選択", 385, 350, 100
+    AddActionButton "cmdApply", "選択系列に適用", 495, 350, 125
+    AddActionButton "cmdClose", "閉じる", 630, 350, 90
+
+    Set c = Me.Controls.Add("Forms.Label.1", "lblStatus")
+    c.Caption = "準備完了": c.Left = 12: c.Top = 395: c.Width = 730: c.Height = 42
+End Sub
+
+Private Sub AddActionButton(ByVal controlName As String, ByVal captionText As String, _
+                            ByVal x As Single, ByVal y As Single, ByVal w As Single)
+    Dim btn As MSForms.CommandButton
+    Dim h As cGMButton
+    Set btn = Me.Controls.Add("Forms.CommandButton.1", controlName)
+    btn.Caption = captionText: btn.Left = x: btn.Top = y: btn.Width = w: btn.Height = 28
+    Set h = New cGMButton
+    h.Bind btn, Me
+    mButtonHandlers.Add h
+End Sub
+
+Public Sub HandleButton(ByVal buttonName As String)
+    Select Case buttonName
+        Case "cmdRefresh": LoadCharts
+        Case "cmdLoadSeries": LoadSeriesForSelectedCharts
+        Case "cmdSelectAllCharts": SelectAllCharts
+        Case "cmdSelectAllSeries": SelectAllSeries
+        Case "cmdApply": ApplyChanges
+        Case "cmdClose": Unload Me
+    End Select
+End Sub
+
+Private Sub LoadCharts()
+    Dim ws As Worksheet, co As ChartObject, n As Long
+    mLoading = True
+    lstCharts.Clear: lstSeries.Clear
+    For Each ws In ThisWorkbook.Worksheets
+        For Each co In ws.ChartObjects
+            lstCharts.AddItem GM_ChartCaption(ws, co)
+            n = lstCharts.ListCount - 1
+            lstCharts.List(n, 1) = ws.Name
+            lstCharts.List(n, 2) = co.Name
+        Next co
+    Next co
+    mLoading = False
+    lblStatus.Caption = "検出したグラフ数：" & lstCharts.ListCount & "（埋め込みグラフ）"
+End Sub
+
+Private Sub LoadSeriesForSelectedCharts()
+    Dim i As Long, j As Long, rowIndex As Long
+    Dim co As ChartObject, ser As Series
+    Dim wsName As String, coName As String, seriesName As String
+    mLoading = True
+    lstSeries.Clear
+    For i = 0 To lstCharts.ListCount - 1
+        If lstCharts.Selected(i) Then
+            wsName = CStr(lstCharts.List(i, 1))
+            coName = CStr(lstCharts.List(i, 2))
+            Set co = GM_GetChartObject(wsName, coName)
+            If Not co Is Nothing Then
+                For j = 1 To co.Chart.SeriesCollection.Count
+                    Set ser = co.Chart.SeriesCollection(j)
+                    seriesName = "(系列 " & j & ")"
+                    On Error Resume Next
+                    seriesName = CStr(ser.Name)
+                    On Error GoTo 0
+                    lstSeries.AddItem wsName & " | " & coName & " | " & seriesName
+                    rowIndex = lstSeries.ListCount - 1
+                    lstSeries.List(rowIndex, 1) = wsName
+                    lstSeries.List(rowIndex, 2) = coName
+                    lstSeries.List(rowIndex, 3) = CStr(j)
+                Next j
+            End If
+        End If
+    Next i
+    mLoading = False
+    lblStatus.Caption = "選択グラフの系列数：" & lstSeries.ListCount
+End Sub
+
+Private Sub SelectAllCharts()
+    Dim i As Long
+    For i = 0 To lstCharts.ListCount - 1
+        lstCharts.Selected(i) = True
+    Next i
+    LoadSeriesForSelectedCharts
+End Sub
+
+Private Sub SelectAllSeries()
+    Dim i As Long
+    For i = 0 To lstSeries.ListCount - 1
+        lstSeries.Selected(i) = True
+    Next i
+End Sub
+
+Private Sub ApplyChanges()
+    Dim lineWeight As Double, markerSize As Long
+    Dim i As Long, applied As Long, skipped As Long
+    Dim wsName As String, coName As String, seriesIndex As Long
+    Dim co As ChartObject, ser As Series
+    Dim changedLine As Boolean, changedMarker As Boolean
+
+    If Not chkLine.Value And Not chkMarker.Value Then
+        MsgBox "変更する項目にチェックを入れてください。", vbInformation: Exit Sub
+    End If
+    If chkLine.Value Then
+        If Not IsNumeric(txtLineWeight.Text) Then
+            MsgBox "線の太さは数値で入力してください。", vbExclamation: Exit Sub
+        End If
+        lineWeight = CDbl(txtLineWeight.Text)
+        If lineWeight <= 0 Or lineWeight > 10 Then
+            MsgBox "線の太さは 0 より大きく 10 以下で指定してください。", vbExclamation: Exit Sub
+        End If
+    End If
+    If chkMarker.Value Then
+        If Not IsNumeric(txtMarkerSize.Text) Then
+            MsgBox "マーカーサイズは整数で入力してください。", vbExclamation: Exit Sub
+        End If
+        markerSize = CLng(txtMarkerSize.Text)
+        If markerSize < 2 Or markerSize > 72 Then
+            MsgBox "マーカーサイズは 2～72 で指定してください。", vbExclamation: Exit Sub
+        End If
+    End If
+    If SelectedSeriesCount = 0 Then
+        MsgBox "変更する系列を選択してください。", vbInformation: Exit Sub
+    End If
+    If MsgBox("選択した " & SelectedSeriesCount & " 系列に変更を適用しますか？", _
+              vbQuestion + vbYesNo) <> vbYes Then Exit Sub
+
+    Application.ScreenUpdating = False
+    On Error GoTo FatalError
+    For i = 0 To lstSeries.ListCount - 1
+        If lstSeries.Selected(i) Then
+            wsName = CStr(lstSeries.List(i, 1))
+            coName = CStr(lstSeries.List(i, 2))
+            seriesIndex = CLng(lstSeries.List(i, 3))
+            Set co = GM_GetChartObject(wsName, coName)
+            changedLine = False: changedMarker = False
+            If Not co Is Nothing Then
+                If seriesIndex <= co.Chart.SeriesCollection.Count Then
+                    Set ser = co.Chart.SeriesCollection(seriesIndex)
+                    If chkLine.Value Then
+                        On Error Resume Next
+                        Err.Clear: ser.Format.Line.Weight = lineWeight
+                        changedLine = (Err.Number = 0)
+                        Err.Clear: On Error GoTo FatalError
+                    End If
+                    If chkMarker.Value Then
+                        On Error Resume Next
+                        Err.Clear: ser.MarkerSize = markerSize
+                        changedMarker = (Err.Number = 0)
+                        Err.Clear: On Error GoTo FatalError
+                    End If
+                    If (Not chkLine.Value Or changedLine) And _
+                       (Not chkMarker.Value Or changedMarker) Then
+                        applied = applied + 1
+                    Else
+                        skipped = skipped + 1
+                    End If
+                Else
+                    skipped = skipped + 1
+                End If
+            Else
+                skipped = skipped + 1
+            End If
+        End If
+    Next i
+    Application.ScreenUpdating = True
+    lblStatus.Caption = "処理完了：成功 " & applied & " 系列 / 対象外・失敗 " & skipped & " 系列"
+    MsgBox lblStatus.Caption, vbInformation
+    Exit Sub
+FatalError:
+    Application.ScreenUpdating = True
+    MsgBox "処理中にエラーが発生しました。" & vbCrLf & Err.Number & " : " & Err.Description, vbExclamation
+End Sub
+
+Private Property Get SelectedSeriesCount() As Long
+    Dim i As Long
+    For i = 0 To lstSeries.ListCount - 1
+        If lstSeries.Selected(i) Then SelectedSeriesCount = SelectedSeriesCount + 1
+    Next i
+End Property
