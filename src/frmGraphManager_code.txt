@@ -52,10 +52,7 @@ Private Sub UserForm_Initialize()
     Me.Caption = "Graph Editor - 系列書式"
     Me.Width = 790
     Me.Height = 650
-    Me.ScrollBars = fmScrollBarsBoth
-    Me.ScrollWidth = 770
-    Me.ScrollHeight = 740
-    Me.KeepScrollBarsVisible = fmScrollBarsVertical
+    Me.ScrollBars = fmScrollBarsNone
     Me.StartUpPosition = 1
     mColor = RGB(68, 114, 196)
     mColorMode = "固定色"
@@ -131,27 +128,27 @@ Private Sub BuildInterface()
     AddCheck "chkSeriesFill", "塗りつぶし色を変更", 20, 340, 170
 
     AddLabel "lblColorGroup", "■ 色の指定方法（色を変更する項目に共通）", 12, 375, 500, 18
-    AddCombo "cmbColorMode", 20, 400, 180, Array("固定色（パレット）", "任意のセルから取得", "系列の見出しセルから取得")
-    AddActionButton "cmdPickCell", "セルを選択して色取得", 210, 398, 155
-    AddActionButton "cmdOtherColor", "その他の色...", 375, 398, 105
-    AddLabel "lblColorPreview", "選択色", 500, 403, 55, 18
+    AddCombo "cmbColorMode", 20, 399, 180, Array("固定色（パレット）", "任意のセルから取得", "系列の見出しセルから取得")
+    AddActionButton "cmdPickCell", "セルから取得", 210, 397, 105
+    AddActionButton "cmdOtherColor", "その他の色...", 325, 397, 95
+    AddLabel "lblColorPreview", "選択色", 435, 402, 50, 18
     Set c = Me.Controls.Add("Forms.Label.1", "lblColorSwatch")
-    c.Left = 560: c.Top = 398: c.Width = 38: c.Height = 24
+    c.Left = 490: c.Top = 397: c.Width = 28: c.Height = 22
     c.BackColor = mColor: c.BorderStyle = fmBorderStyleSingle
-    AddLabel "lblColorHelp", "見出しセル取得では、各系列のSERIES式にある系列名参照元セルを自動判定します。", 20, 430, 730, 18
+    AddLabel "lblColorHelp", "見出しセル取得：各系列のSERIES式から系列名の参照元セルを自動判定します。", 530, 401, 230, 30
 
-    AddLabel "lblTheme", "テーマの色", 20, 458, 150, 18
+    AddLabel "lblTheme", "テーマ", 20, 430, 70, 16
     BuildThemePalette
-    AddLabel "lblStandard", "標準の色", 20, 575, 120, 18
+    AddLabel "lblStandard", "標準色", 20, 515, 70, 16
     BuildStandardPalette
 
-    AddActionButton "cmdRefresh", "一覧を更新", 12, 640, 90
-    AddActionButton "cmdLoadSeries", "選択グラフの系列を表示", 110, 640, 155
-    AddActionButton "cmdSelectAllCharts", "グラフ全選択", 275, 640, 100
-    AddActionButton "cmdSelectAllSeries", "系列全選択", 385, 640, 100
-    AddActionButton "cmdApply", "選択系列に適用", 495, 640, 125
-    AddActionButton "cmdClose", "閉じる", 630, 640, 90
-    AddLabel "lblStatus", "準備完了", 12, 680, 740, 45
+    AddActionButton "cmdRefresh", "一覧更新", 12, 555, 85
+    AddActionButton "cmdLoadSeries", "選択グラフの系列を表示", 105, 555, 150
+    AddActionButton "cmdSelectAllCharts", "グラフ全選択", 263, 555, 95
+    AddActionButton "cmdSelectAllSeries", "系列全選択", 366, 555, 95
+    AddActionButton "cmdApply", "選択系列に適用", 469, 555, 120
+    AddActionButton "cmdClose", "閉じる", 597, 555, 80
+    AddLabel "lblStatus", "準備完了", 12, 590, 740, 35
 End Sub
 
 Private Sub AddLabel(ByVal nm As String, ByVal captionText As String, ByVal x As Single, ByVal y As Single, ByVal w As Single, ByVal h As Single)
@@ -187,7 +184,7 @@ Private Sub BuildThemePalette()
         baseColor = GetThemeBaseColor(ti)
         For vi = 0 To 4
             AddColorSwatch "clrTheme_" & ti & "_" & vi, TintColor(baseColor, CDbl(factors(vi))), _
-                20 + (ti - 1) * 27, 480 + vi * 18, 23, 15
+                20 + (ti - 1) * 18, 448 + vi * 14, 16, 12
         Next vi
     Next ti
 End Sub
@@ -195,7 +192,7 @@ End Sub
 Private Sub BuildStandardPalette()
     Dim i As Long
     For i = 1 To 10
-        AddColorSwatch "clrStandard_" & i, GetStandardColor(i), 20 + (i - 1) * 34, 600, 28, 18
+        AddColorSwatch "clrStandard_" & i, GetStandardColor(i), 20 + (i - 1) * 18, 535, 16, 14
     Next i
 End Sub
 
