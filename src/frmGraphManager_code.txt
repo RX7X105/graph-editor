@@ -1,13 +1,45 @@
 Option Explicit
 
+#If VBA7 Then
+Private Type CHOOSECOLOR
+    lStructSize As Long
+    hwndOwner As LongPtr
+    hInstance As LongPtr
+    rgbResult As Long
+    lpCustColors As LongPtr
+    Flags As Long
+    lCustData As LongPtr
+    lpfnHook As LongPtr
+    lpTemplateName As LongPtr
+End Type
+Private Declare PtrSafe Function ChooseColor Lib "comdlg32.dll" Alias "ChooseColorA" ( _
+    pChoosecolor As CHOOSECOLOR) As Long
+#Else
+Private Type CHOOSECOLOR
+    lStructSize As Long
+    hwndOwner As Long
+    hInstance As Long
+    rgbResult As Long
+    lpCustColors As Long
+    Flags As Long
+    lCustData As Long
+    lpfnHook As Long
+    lpTemplateName As Long
+End Type
+Private Declare Function ChooseColor Lib "comdlg32.dll" Alias "ChooseColorA" ( _
+    pChoosecolor As CHOOSECOLOR) As Long
+#End If
+
 Private mButtonHandlers As Collection
 Private mLoading As Boolean
+Private mBorderColor As Long
 
 Private Sub UserForm_Initialize()
     Me.Caption = "グラフ編集ツール - 第1版"
     Me.Width = 780
-    Me.Height = 610
+    Me.Height = 690
     Me.StartUpPosition = 1
+    mBorderColor = RGB(0, 0, 0)
     BuildInterface
     LoadCharts
 End Sub
@@ -49,7 +81,6 @@ Private Sub BuildInterface()
     Set c = Me.Controls.Add("Forms.Label.1", "lblSize")
     c.Caption = "ポイント": c.Left = 245: c.Top = 294: c.Width = 60
 
-
     Set c = Me.Controls.Add("Forms.CheckBox.1", "chkBorder")
     c.Caption = "枠線を変更": c.Left = 18: c.Top = 334: c.Width = 110
     Set c = Me.Controls.Add("Forms.Label.1", "lblBorderAction")
@@ -57,34 +88,133 @@ Private Sub BuildInterface()
     Set c = Me.Controls.Add("Forms.ComboBox.1", "cmbBorderAction")
     c.Left = 182: c.Top = 332: c.Width = 105: c.Style = fmStyleDropDownList
     c.AddItem "追加": c.AddItem "削除": c.AddItem "書式変更": c.ListIndex = 0
-    Set c = Me.Controls.Add("Forms.Label.1", "lblBorderColor")
-    c.Caption = "色 (RGB 16進)": c.Left = 300: c.Top = 336: c.Width = 100
-    Set c = Me.Controls.Add("Forms.TextBox.1", "txtBorderColor")
-    c.Left = 402: c.Top = 332: c.Width = 70: c.Text = "000000"
     Set c = Me.Controls.Add("Forms.Label.1", "lblBorderWeight")
-    c.Caption = "太さ pt": c.Left = 482: c.Top = 336: c.Width = 55
+    c.Caption = "太さ pt": c.Left = 300: c.Top = 336: c.Width = 55
     Set c = Me.Controls.Add("Forms.TextBox.1", "txtBorderWeight")
-    c.Left = 538: c.Top = 332: c.Width = 48: c.Text = "1"
+    c.Left = 358: c.Top = 332: c.Width = 48: c.Text = "1"
     Set c = Me.Controls.Add("Forms.Label.1", "lblBorderStyle")
-    c.Caption = "線種": c.Left = 595: c.Top = 336: c.Width = 35
+    c.Caption = "線種": c.Left = 416: c.Top = 336: c.Width = 35
     Set c = Me.Controls.Add("Forms.ComboBox.1", "cmbBorderStyle")
-    c.Left = 632: c.Top = 332: c.Width = 110: c.Style = fmStyleDropDownList
+    c.Left = 453: c.Top = 332: c.Width = 110: c.Style = fmStyleDropDownList
     c.AddItem "実線": c.AddItem "点線": c.AddItem "破線"
     c.AddItem "一点鎖線": c.AddItem "二点鎖線": c.ListIndex = 0
-    Set c = Me.Controls.Add("Forms.Label.1", "lblBorderHelp")
-    c.Caption = "色は6桁の16進数（000000=黒）。削除では色・太さ・線種は使いません。"
-    c.Left = 18: c.Top = 365: c.Width = 730: c.Height = 18
 
-    AddActionButton "cmdRefresh", "一覧を更新", 12, 425, 90
-    AddActionButton "cmdLoadSeries", "選択グラフの系列を表示", 110, 425, 155
-    AddActionButton "cmdSelectAllCharts", "グラフ全選択", 275, 425, 100
-    AddActionButton "cmdSelectAllSeries", "系列全選択", 385, 425, 100
-    AddActionButton "cmdApply", "選択系列に適用", 495, 425, 125
-    AddActionButton "cmdClose", "閉じる", 630, 425, 90
+    Set c = Me.Controls.Add("Forms.Label.1", "lblPaletteTitle")
+    c.Caption = "枠線の色（テーマの色）": c.Left = 18: c.Top = 365: c.Width = 220: c.Height = 18
+    BuildThemePalette
+
+    Set c = Me.Controls.Add("Forms.Label.1", "lblStandardTitle")
+    c.Caption = "標準の色": c.Left = 18: c.Top = 488: c.Width = 100: c.Height = 18
+    BuildStandardPalette
+
+    AddActionButton "cmdOtherColor", "その他の色...", 310, 505, 95
+    Set c = Me.Controls.Add("Forms.Label.1", "lblBorderPreview")
+    c.Left = 420: c.Top = 505: c.Width = 34: c.Height = 22
+    c.BackColor = mBorderColor: c.BorderStyle = fmBorderStyleSingle
+    Set c = Me.Controls.Add("Forms.Label.1", "lblBorderPreviewText")
+    c.Caption = "選択中の色": c.Left = 462: c.Top = 508: c.Width = 100: c.Height = 18
+    Set c = Me.Controls.Add("Forms.Label.1", "lblBorderHelp")
+    c.Caption = "色見本をクリックして選択します。その他の色では任意の色を指定できます。"
+    c.Left = 18: c.Top = 535: c.Width = 730: c.Height = 18
+
+    AddActionButton "cmdRefresh", "一覧を更新", 12, 575, 90
+    AddActionButton "cmdLoadSeries", "選択グラフの系列を表示", 110, 575, 155
+    AddActionButton "cmdSelectAllCharts", "グラフ全選択", 275, 575, 100
+    AddActionButton "cmdSelectAllSeries", "系列全選択", 385, 575, 100
+    AddActionButton "cmdApply", "選択系列に適用", 495, 575, 125
+    AddActionButton "cmdClose", "閉じる", 630, 575, 90
 
     Set c = Me.Controls.Add("Forms.Label.1", "lblStatus")
-    c.Caption = "準備完了": c.Left = 12: c.Top = 470: c.Width = 730: c.Height = 42
+    c.Caption = "準備完了": c.Left = 12: c.Top = 615: c.Width = 730: c.Height = 35
 End Sub
+
+Private Sub BuildThemePalette()
+    Dim themeIndex As Long, tintIndex As Long
+    Dim baseColor As Long, swatchColor As Long
+    Dim factors As Variant
+    factors = Array(0.8, 0.6, 0.4, 0.2, 0#)
+    For themeIndex = 1 To 12
+        baseColor = GetThemeBaseColor(themeIndex)
+        For tintIndex = 0 To 4
+            swatchColor = TintColor(baseColor, CDbl(factors(tintIndex)))
+            AddColorSwatch "clrTheme_" & themeIndex & "_" & tintIndex, _
+                swatchColor, 18 + (themeIndex - 1) * 23, 385 + tintIndex * 20, 19, 16
+        Next tintIndex
+    Next themeIndex
+End Sub
+
+Private Sub BuildStandardPalette()
+    Dim i As Long
+    For i = 1 To 10
+        AddColorSwatch "clrStandard_" & i, GetStandardColor(i), _
+            18 + (i - 1) * 27, 510, 22, 17
+    Next i
+End Sub
+
+Private Sub AddColorSwatch(ByVal controlName As String, ByVal colorValue As Long, _
+                           ByVal x As Single, ByVal y As Single, _
+                           ByVal w As Single, ByVal hgt As Single)
+    Dim btn As MSForms.CommandButton
+    Dim handler As cGMButton
+    Set btn = Me.Controls.Add("Forms.CommandButton.1", controlName)
+    btn.Caption = vbNullString
+    btn.Left = x: btn.Top = y: btn.Width = w: btn.Height = hgt
+    btn.BackColor = colorValue
+    btn.TakeFocusOnClick = False
+    Set handler = New cGMButton
+    handler.Bind btn, Me
+    mButtonHandlers.Add handler
+End Sub
+
+Private Function GetThemeBaseColor(ByVal themeIndex As Long) As Long
+    On Error GoTo UseFallback
+    GetThemeBaseColor = ThisWorkbook.Theme.ThemeColorScheme(themeIndex).RGB
+    Exit Function
+UseFallback:
+    GetThemeBaseColor = GetFallbackThemeColor(themeIndex)
+End Function
+
+Private Function GetFallbackThemeColor(ByVal themeIndex As Long) As Long
+    Select Case themeIndex
+        Case 1: GetFallbackThemeColor = RGB(0, 0, 0)
+        Case 2: GetFallbackThemeColor = RGB(255, 255, 255)
+        Case 3: GetFallbackThemeColor = RGB(31, 78, 121)
+        Case 4: GetFallbackThemeColor = RGB(238, 236, 225)
+        Case 5: GetFallbackThemeColor = RGB(68, 114, 196)
+        Case 6: GetFallbackThemeColor = RGB(237, 125, 49)
+        Case 7: GetFallbackThemeColor = RGB(165, 165, 165)
+        Case 8: GetFallbackThemeColor = RGB(255, 192, 0)
+        Case 9: GetFallbackThemeColor = RGB(91, 155, 213)
+        Case 10: GetFallbackThemeColor = RGB(112, 173, 71)
+        Case 11: GetFallbackThemeColor = RGB(5, 99, 193)
+        Case Else: GetFallbackThemeColor = RGB(149, 79, 114)
+    End Select
+End Function
+
+Private Function TintColor(ByVal baseColor As Long, ByVal tint As Double) As Long
+    Dim r As Long, g As Long, b As Long
+    r = baseColor Mod 256
+    g = (baseColor \ 256) Mod 256
+    b = (baseColor \ 65536) Mod 256
+    TintColor = RGB(CLng(r + (255 - r) * tint), _
+                    CLng(g + (255 - g) * tint), _
+                    CLng(b + (255 - b) * tint))
+End Function
+
+Private Function GetStandardColor(ByVal colorIndex As Long) As Long
+    Select Case colorIndex
+        Case 1: GetStandardColor = RGB(192, 0, 0)
+        Case 2: GetStandardColor = RGB(255, 0, 0)
+        Case 3: GetStandardColor = RGB(255, 192, 0)
+        Case 4: GetStandardColor = RGB(255, 255, 0)
+        Case 5: GetStandardColor = RGB(146, 208, 80)
+        Case 6: GetStandardColor = RGB(0, 176, 80)
+        Case 7: GetStandardColor = RGB(0, 176, 240)
+        Case 8: GetStandardColor = RGB(0, 112, 192)
+        Case 9: GetStandardColor = RGB(0, 32, 96)
+        Case 10: GetStandardColor = RGB(112, 48, 160)
+    End Select
+End Function
 
 Private Sub AddActionButton(ByVal controlName As String, ByVal captionText As String, _
                             ByVal x As Single, ByVal y As Single, ByVal w As Single)
@@ -98,14 +228,38 @@ Private Sub AddActionButton(ByVal controlName As String, ByVal captionText As St
 End Sub
 
 Public Sub HandleButton(ByVal buttonName As String)
+    If Left$(buttonName, 9) = "clrTheme_" Or Left$(buttonName, 12) = "clrStandard_" Then
+        SetPaletteColor buttonName
+        Exit Sub
+    End If
     Select Case buttonName
         Case "cmdRefresh": LoadCharts
         Case "cmdLoadSeries": LoadSeriesForSelectedCharts
         Case "cmdSelectAllCharts": SelectAllCharts
         Case "cmdSelectAllSeries": SelectAllSeries
         Case "cmdApply": ApplyChanges
+        Case "cmdOtherColor": ShowOtherColorDialog
         Case "cmdClose": Unload Me
     End Select
+End Sub
+
+Private Sub SetPaletteColor(ByVal controlName As String)
+    mBorderColor = Me.Controls(controlName).BackColor
+    Me.Controls("lblBorderPreview").BackColor = mBorderColor
+End Sub
+
+Private Sub ShowOtherColorDialog()
+    Dim cc As CHOOSECOLOR
+    Dim customColors(0 To 15) As Long
+    cc.lStructSize = LenB(cc)
+    cc.hwndOwner = Application.hwnd
+    cc.rgbResult = mBorderColor
+    cc.lpCustColors = VarPtr(customColors(0))
+    cc.Flags = &H1 Or &H2
+    If ChooseColor(cc) <> 0 Then
+        mBorderColor = cc.rgbResult
+        Me.Controls("lblBorderPreview").BackColor = mBorderColor
+    End If
 End Sub
 
 Private Sub LoadCharts()
@@ -172,7 +326,7 @@ End Sub
 
 Private Sub ApplyChanges()
     Dim lineWeight As Double, markerSize As Long, borderWeight As Double
-    Dim borderColor As Long, borderAction As String, borderStyle As String
+    Dim borderAction As String, borderStyle As String
     Dim doLine As Boolean, doMarker As Boolean, doBorder As Boolean
     Dim i As Long, applied As Long, skipped As Long, ok As Boolean
     Dim wsName As String, coName As String, seriesIndex As Long
@@ -195,11 +349,9 @@ Private Sub ApplyChanges()
     If doBorder Then
         borderAction = CStr(cmbBorderAction.Value)
         If borderAction <> "削除" Then
-            If Not IsHexColor(txtBorderColor.Text) Then MsgBox "枠線の色は000000のような6桁の16進数で入力してください。", vbExclamation: Exit Sub
             If Not IsNumeric(txtBorderWeight.Text) Then MsgBox "枠線の太さは数値で入力してください。", vbExclamation: Exit Sub
             borderWeight = CDbl(txtBorderWeight.Text)
             If borderWeight <= 0 Or borderWeight > 10 Then MsgBox "枠線の太さは0より大きく10以下で指定してください。", vbExclamation: Exit Sub
-            borderColor = RGB(CLng("&H" & Mid$(txtBorderColor.Text, 1, 2)), CLng("&H" & Mid$(txtBorderColor.Text, 3, 2)), CLng("&H" & Mid$(txtBorderColor.Text, 5, 2)))
             borderStyle = CStr(cmbBorderStyle.Value)
         End If
     End If
@@ -237,7 +389,7 @@ Private Sub ApplyChanges()
                             ser.Format.Line.Visible = msoFalse
                         Else
                             ser.Format.Line.Visible = msoTrue
-                            ser.Format.Line.ForeColor.RGB = borderColor
+                            ser.Format.Line.ForeColor.RGB = mBorderColor
                             ser.Format.Line.Weight = borderWeight
                             ser.Format.Line.DashStyle = GetDashStyle(borderStyle)
                         End If
@@ -258,17 +410,6 @@ FatalError:
     MsgBox "処理中にエラーが発生しました。" & vbCrLf & Err.Number & " : " & Err.Description, vbExclamation
 End Sub
 
-Private Function IsHexColor(ByVal s As String) As Boolean
-    Dim i As Long, ch As String
-    s = UCase$(Trim$(s))
-    If Len(s) <> 6 Then Exit Function
-    For i = 1 To 6
-        ch = Mid$(s, i, 1)
-        If InStr(1, "0123456789ABCDEF", ch, vbBinaryCompare) = 0 Then Exit Function
-    Next i
-    IsHexColor = True
-End Function
-
 Private Function GetDashStyle(ByVal styleName As String) As MsoLineDashStyle
     Select Case styleName
         Case "点線": GetDashStyle = msoLineSquareDot
@@ -286,36 +427,21 @@ Private Property Get SelectedSeriesCount() As Long
     Next i
 End Property
 
-
 Private Property Get lstCharts() As MSForms.ListBox
     Set lstCharts = Me.Controls("lstCharts")
 End Property
-
 Private Property Get lstSeries() As MSForms.ListBox
     Set lstSeries = Me.Controls("lstSeries")
 End Property
-
 Private Property Get lblStatus() As MSForms.Label
     Set lblStatus = Me.Controls("lblStatus")
 End Property
-
 Private Property Get chkLine() As MSForms.CheckBox
     Set chkLine = Me.Controls("chkLine")
 End Property
-
 Private Property Get chkMarker() As MSForms.CheckBox
     Set chkMarker = Me.Controls("chkMarker")
 End Property
-
-Private Property Get txtLineWeight() As MSForms.TextBox
-    Set txtLineWeight = Me.Controls("txtLineWeight")
-End Property
-
-Private Property Get txtMarkerSize() As MSForms.TextBox
-    Set txtMarkerSize = Me.Controls("txtMarkerSize")
-End Property
-
-
 Private Property Get chkBorder() As MSForms.CheckBox
     Set chkBorder = Me.Controls("chkBorder")
 End Property
@@ -325,9 +451,12 @@ End Property
 Private Property Get cmbBorderStyle() As MSForms.ComboBox
     Set cmbBorderStyle = Me.Controls("cmbBorderStyle")
 End Property
-Private Property Get txtBorderColor() As MSForms.TextBox
-    Set txtBorderColor = Me.Controls("txtBorderColor")
-End Property
 Private Property Get txtBorderWeight() As MSForms.TextBox
     Set txtBorderWeight = Me.Controls("txtBorderWeight")
+End Property
+Private Property Get txtLineWeight() As MSForms.TextBox
+    Set txtLineWeight = Me.Controls("txtLineWeight")
+End Property
+Private Property Get txtMarkerSize() As MSForms.TextBox
+    Set txtMarkerSize = Me.Controls("txtMarkerSize")
 End Property
