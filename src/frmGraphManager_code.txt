@@ -50,12 +50,12 @@ Private mLoading As Boolean
 
 Private Sub UserForm_Initialize()
     Me.Caption = "Graph Editor - 系列書式"
-    Me.Width = 780
-    Me.Height = 660
-    Me.ScrollBars = fmScrollBarsBoth
-    Me.ScrollWidth = 900
+    Me.Width = 790
+    Me.Height = 650
+    Me.ScrollBars = fmScrollBarsVertical
+    Me.ScrollWidth = 770
     Me.ScrollHeight = 740
-    Me.KeepScrollBarsVisible = fmScrollBarsBoth
+    Me.KeepScrollBarsVisible = fmScrollBarsVertical
     Me.StartUpPosition = 1
     mColor = RGB(68, 114, 196)
     mColorMode = "固定色"
@@ -97,15 +97,15 @@ Private Sub BuildInterface()
     Dim c As MSForms.Control
     Set mButtonHandlers = New Collection
 
-    AddLabel "lblCharts", "対象グラフ（複数選択可）", 12, 10, 380, 18
+    AddLabel "lblCharts", "対象グラフ（複数選択可）", 12, 10, 350, 18
     Set c = Me.Controls.Add("Forms.ListBox.1", "lstCharts")
-    c.Left = 12: c.Top = 32: c.Width = 420: c.Height = 150
-    c.MultiSelect = fmMultiSelectMulti: c.ColumnCount = 3: c.ColumnWidths = "300 pt;0 pt;0 pt"
+    c.Left = 12: c.Top = 32: c.Width = 360: c.Height = 150
+    c.MultiSelect = fmMultiSelectMulti: c.ColumnCount = 3: c.ColumnWidths = "250 pt;0 pt;0 pt"
 
-    AddLabel "lblSeries", "系列（複数選択可）", 450, 10, 400, 18
+    AddLabel "lblSeries", "系列（複数選択可）", 390, 10, 360, 18
     Set c = Me.Controls.Add("Forms.ListBox.1", "lstSeries")
-    c.Left = 450: c.Top = 32: c.Width = 420: c.Height = 150
-    c.MultiSelect = fmMultiSelectMulti: c.ColumnCount = 4: c.ColumnWidths = "300 pt;0 pt;0 pt;0 pt"
+    c.Left = 390: c.Top = 32: c.Width = 360: c.Height = 150
+    c.MultiSelect = fmMultiSelectMulti: c.ColumnCount = 4: c.ColumnWidths = "250 pt;0 pt;0 pt;0 pt"
 
     AddLabel "lblLineGroup", "■ 線（折れ線・散布図など）", 12, 195, 400, 18
     AddCheck "chkLineColor", "線の色を変更", 20, 220, 130
@@ -113,12 +113,12 @@ Private Sub BuildInterface()
     AddText "txtLineWeight", "1.5", 285, 217, 55
     AddLabel "lblLinePt", "pt", 345, 220, 25, 18
 
-    AddLabel "lblBorderGroup", "■ 系列の枠線", 450, 195, 400, 18
-    AddCheck "chkBorder", "枠線を変更", 458, 220, 110
-    AddCombo "cmbBorderAction", 575, 216, 105, Array("追加・書式変更", "削除")
-    AddText "txtBorderWeight", "1", 690, 217, 50
-    AddLabel "lblBorderPt", "pt", 744, 220, 25, 18
-    AddCombo "cmbBorderStyle", 775, 216, 90, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
+    AddLabel "lblBorderGroup", "■ 系列の枠線", 390, 195, 360, 18
+    AddCheck "chkBorder", "枠線を変更", 398, 220, 110
+    AddCombo "cmbBorderAction", 515, 216, 105, Array("追加・書式変更", "削除")
+    AddText "txtBorderWeight", "1", 630, 217, 50
+    AddLabel "lblBorderPt", "pt", 684, 220, 25, 18
+    AddCombo "cmbBorderStyle", 715, 216, 35, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
 
     AddLabel "lblMarkerGroup", "■ マーカー", 12, 255, 400, 18
     AddCheck "chkMarkerSize", "サイズを変更", 20, 280, 120
@@ -138,7 +138,7 @@ Private Sub BuildInterface()
     Set c = Me.Controls.Add("Forms.Label.1", "lblColorSwatch")
     c.Left = 560: c.Top = 398: c.Width = 38: c.Height = 24
     c.BackColor = mColor: c.BorderStyle = fmBorderStyleSingle
-    AddLabel "lblColorHelp", "見出しセル取得では、各系列のSERIES式にある系列名参照元セルを自動判定します。", 20, 430, 820, 18
+    AddLabel "lblColorHelp", "見出しセル取得では、各系列のSERIES式にある系列名参照元セルを自動判定します。", 20, 430, 730, 18
 
     AddLabel "lblTheme", "テーマの色", 20, 458, 150, 18
     BuildThemePalette
@@ -151,7 +151,7 @@ Private Sub BuildInterface()
     AddActionButton "cmdSelectAllSeries", "系列全選択", 385, 640, 100
     AddActionButton "cmdApply", "選択系列に適用", 495, 640, 125
     AddActionButton "cmdClose", "閉じる", 630, 640, 90
-    AddLabel "lblStatus", "準備完了", 12, 680, 850, 45
+    AddLabel "lblStatus", "準備完了", 12, 680, 740, 45
 End Sub
 
 Private Sub AddLabel(ByVal nm As String, ByVal captionText As String, ByVal x As Single, ByVal y As Single, ByVal w As Single, ByVal h As Single)
