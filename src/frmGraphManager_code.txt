@@ -346,7 +346,7 @@ Private Sub ApplyChanges()
     Dim i As Long, applied As Long, skipped As Long, ok As Boolean
     Dim wsName As String, coName As String, seriesIndex As Long
     Dim co As ChartObject, ser As Series, targetColor As Long, action As String
-    Dim isLineSeries As Boolean, needsColor As Boolean
+    Dim isLineSeries As Boolean, needsColor As Boolean, didApply As Boolean
 
     doLineColor = chkLineColor.Value: doLineWeight = chkLineWeight.Value
     doBorder = chkBorder.Value: doMarkerSize = chkMarkerSize.Value
@@ -382,6 +382,7 @@ Private Sub ApplyChanges()
             seriesIndex = CLng(lstSeries.List(i, 3))
             Set co = GM_GetChartObject(wsName, coName)
             ok = Not co Is Nothing
+            didApply = False
             If ok Then
                 If seriesIndex > co.Chart.SeriesCollection.Count Then
                     ok = False
@@ -398,21 +399,40 @@ Private Sub ApplyChanges()
                     If ok Then
                         '「線」は折れ線・散布図等の系列線だけに適用
                         If isLineSeries Then
-                            If doLineColor Then SafeSetLineColor ser, targetColor, ok
-                            If doLineWeight Then SafeSetLineWeight ser, lineWeight, ok
+                            If doLineColor Then
+                                SafeSetLineColor ser, targetColor, ok
+                                didApply = True
+                            End If
+                            If doLineWeight Then
+                                SafeSetLineWeight ser, lineWeight, ok
+                                didApply = True
+                            End If
                         End If
                         '「系列の枠線」は面・棒・縦棒等の塗りつぶし系列に適用
                         If doBorder And Not isLineSeries Then
                             SafeSetBorder ser, CStr(cmbBorderAction.Value), targetColor, borderWeight, CStr(cmbBorderStyle.Value), ok
+                            didApply = True
                         End If
-                        If doMarkerSize Then SafeSetMarkerSize ser, markerSize, ok
-                        If doMarkerFill Then SafeSetMarkerColor ser, targetColor, True, ok
-                        If doMarkerLine Then SafeSetMarkerColor ser, targetColor, False, ok
-                        If doFill Then SafeSetSeriesFill ser, targetColor, ok
+                        If doMarkerSize Then
+                            SafeSetMarkerSize ser, markerSize, ok
+                            didApply = True
+                        End If
+                        If doMarkerFill Then
+                            SafeSetMarkerColor ser, targetColor, True, ok
+                            didApply = True
+                        End If
+                        If doMarkerLine Then
+                            SafeSetMarkerColor ser, targetColor, False, ok
+                            didApply = True
+                        End If
+                        If doFill Then
+                            SafeSetSeriesFill ser, targetColor, ok
+                            didApply = True
+                        End If
                     End If
                 End If
             End If
-            If ok Then applied = applied + 1 Else skipped = skipped + 1
+            If ok And didApply Then applied = applied + 1 Else skipped = skipped + 1
         End If
     Next i
     Application.ScreenUpdating = True
