@@ -1,7 +1,7 @@
 VERSION 5.00
-Begin VB.UserForm frmGraphManager
+Begin {C62A69F0-16DC-11CE-9E98-00AA00574A4F} frmGraphManager
    Caption         =   "グラフ編集ツール - 第1版"
-   ClientHeight    =   6900
+   ClientHeight    =   6300
    ClientLeft      =   120
    ClientTop       =   450
    ClientWidth     =   10800
@@ -126,7 +126,7 @@ Begin VB.UserForm frmGraphManager
    End
    Begin MSForms.Label lblStatus
       Caption         =   "準備完了"
-      Height          =   900
+      Height          =   600
       Left            =   240
       Top             =   5400
       Width           =   10200
@@ -279,12 +279,12 @@ Private Sub cmdApply_Click()
         End If
     End If
 
-    If SelectedSeriesCount = 0 Then
+    If SelectedSeriesCount() = 0 Then
         MsgBox "変更する系列を選択してください。", vbInformation
         Exit Sub
     End If
 
-    If MsgBox("選択した " & SelectedSeriesCount & " 系列に変更を適用しますか？", _
+    If MsgBox("選択した " & SelectedSeriesCount() & " 系列に変更を適用しますか？", _
               vbQuestion + vbYesNo) <> vbYes Then Exit Sub
 
     Application.ScreenUpdating = False
