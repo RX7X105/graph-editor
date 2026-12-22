@@ -1,11 +1,6 @@
 Attribute VB_Name = "modGraphManager"
 Option Explicit
 
-'============================================================
-' グラフ編集ツール 第1版
-' Excel 2016対応
-'============================================================
-
 Public Sub グラフ編集ツールを起動()
     On Error GoTo EH
     frmGraphManager.Show vbModeless
@@ -32,9 +27,7 @@ Public Function GM_ChartCaption(ByVal ws As Worksheet, _
     s = ws.Name & "  |  " & co.Name
     On Error Resume Next
     If co.Chart.HasTitle Then
-        If Len(co.Chart.ChartTitle.Text) > 0 Then
-            s = s & "  [" & co.Chart.ChartTitle.Text & "]"
-        End If
+        If Len(co.Chart.ChartTitle.Text) > 0 Then s = s & "  [" & co.Chart.ChartTitle.Text & "]"
     End If
     On Error GoTo 0
     GM_ChartCaption = s
