@@ -116,7 +116,7 @@ Private Sub BuildInterface()
     AddText "txtBorderTransparency", "0", 80, 257, 42
 
     AddLabel "lblLineGroup", "■ 線（折れ線・散布図など）", 390, 182, 360, 18
-    AddCheck "chkLineColor", "線を変更", 398, 205, 85
+    AddCheck "chkLineColor", "線の書式", 398, 205, 85
     AddCombo "cmbLineMode", 485, 202, 80, Array("単色", "なし")
     AddCheck "chkLineWeight", "太さ", 570, 205, 48
     AddText "txtLineWeight", "1.5", 620, 202, 42
@@ -409,7 +409,7 @@ Private Sub ApplyChanges()
                     If ok Then
                         If isLineSeries Then
                             If doLineColor Or doLineWeight Then
-                                SafeSetLineFull ser, CStr(cmbLineMode.Value), targetColor, lineWeight, CStr(cmbLineStyle.Value), lineTrans, CStr(cmbBeginArrow.Value), CStr(cmbEndArrow.Value), ok
+                                SafeSetLineFull ser, doLineColor, doLineWeight, CStr(cmbLineMode.Value), targetColor, lineWeight, CStr(cmbLineStyle.Value), lineTrans, CStr(cmbBeginArrow.Value), CStr(cmbEndArrow.Value), ok
                                 didApply = True
                             End If
                         Else
@@ -522,17 +522,25 @@ Private Function ReadPercent(ByVal textValue As String, ByRef result As Double) 
     ReadPercent = True
 End Function
 
-Private Sub SafeSetLineFull(ByVal ser As Series, ByVal modeName As String, ByVal colorValue As Long, ByVal weight As Double, ByVal styleName As String, ByVal transparency As Double, ByVal beginArrow As String, ByVal endArrow As String, ByRef ok As Boolean)
+Private Sub SafeSetLineFull(ByVal ser As Series, ByVal applyFormat As Boolean, ByVal applyWeight As Boolean, _
+                            ByVal modeName As String, ByVal colorValue As Long, ByVal weight As Double, _
+                            ByVal styleName As String, ByVal transparency As Double, _
+                            ByVal beginArrow As String, ByVal endArrow As String, ByRef ok As Boolean)
     On Error Resume Next: Err.Clear
     With ser.Format.Line
-        If modeName = "なし" Then
-            .Visible = msoFalse
-        Else
-            .Visible = msoTrue: .ForeColor.RGB = colorValue
-            If weight > 0 Then .Weight = weight
-            .DashStyle = GetDashStyle(styleName): .Transparency = transparency
-            .BeginArrowheadStyle = GetArrowStyle(beginArrow): .EndArrowheadStyle = GetArrowStyle(endArrow)
+        If applyFormat Then
+            If modeName = "なし" Then
+                .Visible = msoFalse
+            Else
+                .Visible = msoTrue
+                .ForeColor.RGB = colorValue
+                .DashStyle = GetDashStyle(styleName)
+                .Transparency = transparency
+                .BeginArrowheadStyle = GetArrowStyle(beginArrow)
+                .EndArrowheadStyle = GetArrowStyle(endArrow)
+            End If
         End If
+        If applyWeight Then .Weight = weight
     End With
     If Err.Number <> 0 Then ok = False
     On Error GoTo 0
