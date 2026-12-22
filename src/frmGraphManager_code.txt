@@ -771,3 +771,7 @@ End Property
 Private Property Get cmbEndArrow() As MSForms.ComboBox
     Set cmbEndArrow = Me.Controls("cmbEndArrow")
 End Property
+
+Private Property Get txtBorderTransparency() As MSForms.TextBox
+    Set txtBorderTransparency = Me.Controls("txtBorderTransparency")
+End Property
