@@ -6,7 +6,7 @@ Private mLoading As Boolean
 Private Sub UserForm_Initialize()
     Me.Caption = "グラフ編集ツール - 第1版"
     Me.Width = 780
-    Me.Height = 510
+    Me.Height = 610
     Me.StartUpPosition = 1
     BuildInterface
     LoadCharts
@@ -49,15 +49,41 @@ Private Sub BuildInterface()
     Set c = Me.Controls.Add("Forms.Label.1", "lblSize")
     c.Caption = "ポイント": c.Left = 245: c.Top = 294: c.Width = 60
 
-    AddActionButton "cmdRefresh", "一覧を更新", 12, 350, 90
-    AddActionButton "cmdLoadSeries", "選択グラフの系列を表示", 110, 350, 155
-    AddActionButton "cmdSelectAllCharts", "グラフ全選択", 275, 350, 100
-    AddActionButton "cmdSelectAllSeries", "系列全選択", 385, 350, 100
-    AddActionButton "cmdApply", "選択系列に適用", 495, 350, 125
-    AddActionButton "cmdClose", "閉じる", 630, 350, 90
+
+    Set c = Me.Controls.Add("Forms.CheckBox.1", "chkBorder")
+    c.Caption = "枠線を変更": c.Left = 18: c.Top = 334: c.Width = 110
+    Set c = Me.Controls.Add("Forms.Label.1", "lblBorderAction")
+    c.Caption = "操作": c.Left = 145: c.Top = 336: c.Width = 35
+    Set c = Me.Controls.Add("Forms.ComboBox.1", "cmbBorderAction")
+    c.Left = 182: c.Top = 332: c.Width = 105: c.Style = fmStyleDropDownList
+    c.AddItem "追加": c.AddItem "削除": c.AddItem "書式変更": c.ListIndex = 0
+    Set c = Me.Controls.Add("Forms.Label.1", "lblBorderColor")
+    c.Caption = "色 (RGB 16進)": c.Left = 300: c.Top = 336: c.Width = 100
+    Set c = Me.Controls.Add("Forms.TextBox.1", "txtBorderColor")
+    c.Left = 402: c.Top = 332: c.Width = 70: c.Text = "000000"
+    Set c = Me.Controls.Add("Forms.Label.1", "lblBorderWeight")
+    c.Caption = "太さ pt": c.Left = 482: c.Top = 336: c.Width = 55
+    Set c = Me.Controls.Add("Forms.TextBox.1", "txtBorderWeight")
+    c.Left = 538: c.Top = 332: c.Width = 48: c.Text = "1"
+    Set c = Me.Controls.Add("Forms.Label.1", "lblBorderStyle")
+    c.Caption = "線種": c.Left = 595: c.Top = 336: c.Width = 35
+    Set c = Me.Controls.Add("Forms.ComboBox.1", "cmbBorderStyle")
+    c.Left = 632: c.Top = 332: c.Width = 110: c.Style = fmStyleDropDownList
+    c.AddItem "実線": c.AddItem "点線": c.AddItem "破線"
+    c.AddItem "一点鎖線": c.AddItem "二点鎖線": c.ListIndex = 0
+    Set c = Me.Controls.Add("Forms.Label.1", "lblBorderHelp")
+    c.Caption = "色は6桁の16進数（000000=黒）。削除では色・太さ・線種は使いません。"
+    c.Left = 18: c.Top = 365: c.Width = 730: c.Height = 18
+
+    AddActionButton "cmdRefresh", "一覧を更新", 12, 425, 90
+    AddActionButton "cmdLoadSeries", "選択グラフの系列を表示", 110, 425, 155
+    AddActionButton "cmdSelectAllCharts", "グラフ全選択", 275, 425, 100
+    AddActionButton "cmdSelectAllSeries", "系列全選択", 385, 425, 100
+    AddActionButton "cmdApply", "選択系列に適用", 495, 425, 125
+    AddActionButton "cmdClose", "閉じる", 630, 425, 90
 
     Set c = Me.Controls.Add("Forms.Label.1", "lblStatus")
-    c.Caption = "準備完了": c.Left = 12: c.Top = 395: c.Width = 730: c.Height = 42
+    c.Caption = "準備完了": c.Left = 12: c.Top = 470: c.Width = 730: c.Height = 42
 End Sub
 
 Private Sub AddActionButton(ByVal controlName As String, ByVal captionText As String, _
@@ -93,7 +119,7 @@ Private Sub LoadCharts()
             lstCharts.List(n, 1) = ws.Name
             lstCharts.List(n, 2) = co.Name
         Next co
-    Next co
+    Next ws
     mLoading = False
     lblStatus.Caption = "検出したグラフ数：" & lstCharts.ListCount & "（埋め込みグラフ）"
 End Sub
@@ -145,75 +171,82 @@ Private Sub SelectAllSeries()
 End Sub
 
 Private Sub ApplyChanges()
-    Dim lineWeight As Double, markerSize As Long
-    Dim i As Long, applied As Long, skipped As Long
+    Dim lineWeight As Double, markerSize As Long, borderWeight As Double
+    Dim borderColor As Long, borderAction As String, borderStyle As String
+    Dim doLine As Boolean, doMarker As Boolean, doBorder As Boolean
+    Dim i As Long, applied As Long, skipped As Long, ok As Boolean
     Dim wsName As String, coName As String, seriesIndex As Long
     Dim co As ChartObject, ser As Series
-    Dim changedLine As Boolean, changedMarker As Boolean
 
-    If Not chkLine.Value And Not chkMarker.Value Then
+    doLine = chkLine.Value: doMarker = chkMarker.Value: doBorder = chkBorder.Value
+    If Not doLine And Not doMarker And Not doBorder Then
         MsgBox "変更する項目にチェックを入れてください。", vbInformation: Exit Sub
     End If
-    If chkLine.Value Then
-        If Not IsNumeric(txtLineWeight.Text) Then
-            MsgBox "線の太さは数値で入力してください。", vbExclamation: Exit Sub
-        End If
+    If doLine Then
+        If Not IsNumeric(txtLineWeight.Text) Then MsgBox "線の太さは数値で入力してください。", vbExclamation: Exit Sub
         lineWeight = CDbl(txtLineWeight.Text)
-        If lineWeight <= 0 Or lineWeight > 10 Then
-            MsgBox "線の太さは 0 より大きく 10 以下で指定してください。", vbExclamation: Exit Sub
-        End If
+        If lineWeight <= 0 Or lineWeight > 10 Then MsgBox "線の太さは0より大きく10以下で指定してください。", vbExclamation: Exit Sub
     End If
-    If chkMarker.Value Then
-        If Not IsNumeric(txtMarkerSize.Text) Then
-            MsgBox "マーカーサイズは整数で入力してください。", vbExclamation: Exit Sub
-        End If
+    If doMarker Then
+        If Not IsNumeric(txtMarkerSize.Text) Then MsgBox "マーカーサイズは整数で入力してください。", vbExclamation: Exit Sub
         markerSize = CLng(txtMarkerSize.Text)
-        If markerSize < 2 Or markerSize > 72 Then
-            MsgBox "マーカーサイズは 2～72 で指定してください。", vbExclamation: Exit Sub
+        If markerSize < 2 Or markerSize > 72 Then MsgBox "マーカーサイズは2～72で指定してください。", vbExclamation: Exit Sub
+    End If
+    If doBorder Then
+        borderAction = CStr(cmbBorderAction.Value)
+        If borderAction <> "削除" Then
+            If Not IsHexColor(txtBorderColor.Text) Then MsgBox "枠線の色は000000のような6桁の16進数で入力してください。", vbExclamation: Exit Sub
+            If Not IsNumeric(txtBorderWeight.Text) Then MsgBox "枠線の太さは数値で入力してください。", vbExclamation: Exit Sub
+            borderWeight = CDbl(txtBorderWeight.Text)
+            If borderWeight <= 0 Or borderWeight > 10 Then MsgBox "枠線の太さは0より大きく10以下で指定してください。", vbExclamation: Exit Sub
+            borderColor = RGB(CLng("&H" & Mid$(txtBorderColor.Text, 1, 2)), CLng("&H" & Mid$(txtBorderColor.Text, 3, 2)), CLng("&H" & Mid$(txtBorderColor.Text, 5, 2)))
+            borderStyle = CStr(cmbBorderStyle.Value)
         End If
     End If
-    If SelectedSeriesCount = 0 Then
-        MsgBox "変更する系列を選択してください。", vbInformation: Exit Sub
-    End If
-    If MsgBox("選択した " & SelectedSeriesCount & " 系列に変更を適用しますか？", _
-              vbQuestion + vbYesNo) <> vbYes Then Exit Sub
+    If SelectedSeriesCount = 0 Then MsgBox "変更する系列を選択してください。", vbInformation: Exit Sub
+    If MsgBox("選択した " & SelectedSeriesCount & " 系列に変更を適用しますか？", vbQuestion + vbYesNo) <> vbYes Then Exit Sub
 
     Application.ScreenUpdating = False
     On Error GoTo FatalError
     For i = 0 To lstSeries.ListCount - 1
         If lstSeries.Selected(i) Then
-            wsName = CStr(lstSeries.List(i, 1))
-            coName = CStr(lstSeries.List(i, 2))
+            wsName = CStr(lstSeries.List(i, 1)): coName = CStr(lstSeries.List(i, 2))
             seriesIndex = CLng(lstSeries.List(i, 3))
             Set co = GM_GetChartObject(wsName, coName)
-            changedLine = False: changedMarker = False
-            If Not co Is Nothing Then
-                If seriesIndex <= co.Chart.SeriesCollection.Count Then
-                    Set ser = co.Chart.SeriesCollection(seriesIndex)
-                    If chkLine.Value Then
-                        On Error Resume Next
-                        Err.Clear: ser.Format.Line.Weight = lineWeight
-                        changedLine = (Err.Number = 0)
-                        Err.Clear: On Error GoTo FatalError
-                    End If
-                    If chkMarker.Value Then
-                        On Error Resume Next
-                        Err.Clear: ser.MarkerSize = markerSize
-                        changedMarker = (Err.Number = 0)
-                        Err.Clear: On Error GoTo FatalError
-                    End If
-                    If (Not chkLine.Value Or changedLine) And _
-                       (Not chkMarker.Value Or changedMarker) Then
-                        applied = applied + 1
-                    Else
-                        skipped = skipped + 1
-                    End If
+            ok = Not co Is Nothing
+            If ok Then
+                If seriesIndex > co.Chart.SeriesCollection.Count Then
+                    ok = False
                 Else
-                    skipped = skipped + 1
+                    Set ser = co.Chart.SeriesCollection(seriesIndex)
+                    If doLine Then
+                        Err.Clear: On Error Resume Next
+                        ser.Format.Line.Weight = lineWeight
+                        If Err.Number <> 0 Then ok = False
+                        On Error GoTo FatalError
+                    End If
+                    If doMarker Then
+                        Err.Clear: On Error Resume Next
+                        ser.MarkerSize = markerSize
+                        If Err.Number <> 0 Then ok = False
+                        On Error GoTo FatalError
+                    End If
+                    If doBorder Then
+                        Err.Clear: On Error Resume Next
+                        If borderAction = "削除" Then
+                            ser.Format.Line.Visible = msoFalse
+                        Else
+                            ser.Format.Line.Visible = msoTrue
+                            ser.Format.Line.ForeColor.RGB = borderColor
+                            ser.Format.Line.Weight = borderWeight
+                            ser.Format.Line.DashStyle = GetDashStyle(borderStyle)
+                        End If
+                        If Err.Number <> 0 Then ok = False
+                        On Error GoTo FatalError
+                    End If
                 End If
-            Else
-                skipped = skipped + 1
             End If
+            If ok Then applied = applied + 1 Else skipped = skipped + 1
         End If
     Next i
     Application.ScreenUpdating = True
@@ -224,6 +257,27 @@ FatalError:
     Application.ScreenUpdating = True
     MsgBox "処理中にエラーが発生しました。" & vbCrLf & Err.Number & " : " & Err.Description, vbExclamation
 End Sub
+
+Private Function IsHexColor(ByVal s As String) As Boolean
+    Dim i As Long, ch As String
+    s = UCase$(Trim$(s))
+    If Len(s) <> 6 Then Exit Function
+    For i = 1 To 6
+        ch = Mid$(s, i, 1)
+        If InStr(1, "0123456789ABCDEF", ch, vbBinaryCompare) = 0 Then Exit Function
+    Next i
+    IsHexColor = True
+End Function
+
+Private Function GetDashStyle(ByVal styleName As String) As MsoLineDashStyle
+    Select Case styleName
+        Case "点線": GetDashStyle = msoLineSquareDot
+        Case "破線": GetDashStyle = msoLineDash
+        Case "一点鎖線": GetDashStyle = msoLineDashDot
+        Case "二点鎖線": GetDashStyle = msoLineDashDotDot
+        Case Else: GetDashStyle = msoLineSolid
+    End Select
+End Function
 
 Private Property Get SelectedSeriesCount() As Long
     Dim i As Long
@@ -259,4 +313,21 @@ End Property
 
 Private Property Get txtMarkerSize() As MSForms.TextBox
     Set txtMarkerSize = Me.Controls("txtMarkerSize")
+End Property
+
+
+Private Property Get chkBorder() As MSForms.CheckBox
+    Set chkBorder = Me.Controls("chkBorder")
+End Property
+Private Property Get cmbBorderAction() As MSForms.ComboBox
+    Set cmbBorderAction = Me.Controls("cmbBorderAction")
+End Property
+Private Property Get cmbBorderStyle() As MSForms.ComboBox
+    Set cmbBorderStyle = Me.Controls("cmbBorderStyle")
+End Property
+Private Property Get txtBorderColor() As MSForms.TextBox
+    Set txtBorderColor = Me.Controls("txtBorderColor")
+End Property
+Private Property Get txtBorderWeight() As MSForms.TextBox
+    Set txtBorderWeight = Me.Controls("txtBorderWeight")
 End Property
