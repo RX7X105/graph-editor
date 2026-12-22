@@ -1,0 +1,16 @@
+Option Explicit
+
+Private WithEvents mButton As MSForms.CommandButton
+Private mParent As frmGraphManager
+
+Public Sub Bind(ByVal buttonControl As MSForms.CommandButton, _
+                ByVal parentForm As frmGraphManager)
+    Set mButton = buttonControl
+    Set mParent = parentForm
+End Sub
+
+Private Sub mButton_Click()
+    If Not mParent Is Nothing Then
+        mParent.HandleButton mButton.Name
+    End If
+End Sub
