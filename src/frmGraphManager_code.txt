@@ -231,3 +231,32 @@ Private Property Get SelectedSeriesCount() As Long
         If lstSeries.Selected(i) Then SelectedSeriesCount = SelectedSeriesCount + 1
     Next i
 End Property
+
+
+Private Property Get lstCharts() As MSForms.ListBox
+    Set lstCharts = Me.Controls("lstCharts")
+End Property
+
+Private Property Get lstSeries() As MSForms.ListBox
+    Set lstSeries = Me.Controls("lstSeries")
+End Property
+
+Private Property Get lblStatus() As MSForms.Label
+    Set lblStatus = Me.Controls("lblStatus")
+End Property
+
+Private Property Get chkLine() As MSForms.CheckBox
+    Set chkLine = Me.Controls("chkLine")
+End Property
+
+Private Property Get chkMarker() As MSForms.CheckBox
+    Set chkMarker = Me.Controls("chkMarker")
+End Property
+
+Private Property Get txtLineWeight() As MSForms.TextBox
+    Set txtLineWeight = Me.Controls("txtLineWeight")
+End Property
+
+Private Property Get txtMarkerSize() As MSForms.TextBox
+    Set txtMarkerSize = Me.Controls("txtMarkerSize")
+End Property
