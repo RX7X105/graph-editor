@@ -113,9 +113,9 @@ Private Sub BuildInterface()
     AddCombo "cmbBorderAction", 82, 222, 78, Array("単色", "削除")
     AddText "txtBorderWeight", "1", 165, 222, 38
     AddLabel "lblBorderPt", "pt", 205, 225, 18, 18
-    AddCombo "cmbBorderStyle", 225, 222, 48, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
-    AddLabel "lblBorderTrans", "透明度%", 18, 253, 58, 18
-    AddText "txtBorderTransparency", "0", 80, 250, 42
+    AddCombo "cmbBorderStyle", 18, 250, 110, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
+    AddLabel "lblBorderTrans", "透明度%", 140, 253, 58, 18
+    AddText "txtBorderTransparency", "0", 202, 250, 42
 
     AddLabel "lblLineGroup", "■ 線", 292, 145, 265, 18
     AddCheck "chkLineColor", "線の書式", 298, 168, 82
