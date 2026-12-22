@@ -62,19 +62,19 @@ Private Sub BuildInterface()
     AddCheck "chkLineColor", "線の色を変更", 20, 220, 130
     AddCheck "chkLineWeight", "太さを変更", 170, 220, 110
     AddText "txtLineWeight", "1.5", 285, 217, 55
-    AddLabel "lblLinePt", "pt", 345, 220, 25
+    AddLabel "lblLinePt", "pt", 345, 220, 25, 18
 
     AddLabel "lblBorderGroup", "■ 系列の枠線", 450, 195, 400, 18
     AddCheck "chkBorder", "枠線を変更", 458, 220, 110
     AddCombo "cmbBorderAction", 575, 216, 105, Array("追加・書式変更", "削除")
     AddText "txtBorderWeight", "1", 690, 217, 50
-    AddLabel "lblBorderPt", "pt", 744, 220, 25
+    AddLabel "lblBorderPt", "pt", 744, 220, 25, 18
     AddCombo "cmbBorderStyle", 775, 216, 90, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
 
     AddLabel "lblMarkerGroup", "■ マーカー", 12, 255, 400, 18
     AddCheck "chkMarkerSize", "サイズを変更", 20, 280, 120
     AddText "txtMarkerSize", "7", 145, 277, 50
-    AddLabel "lblMarkerPt", "ポイント", 200, 280, 60
+    AddLabel "lblMarkerPt", "ポイント", 200, 280, 60, 18
     AddCheck "chkMarkerFill", "塗りつぶし色を変更", 280, 280, 160
     AddCheck "chkMarkerLine", "枠線色を変更", 450, 280, 130
 
