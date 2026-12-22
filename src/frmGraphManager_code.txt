@@ -52,7 +52,7 @@ Private Sub UserForm_Initialize()
     Me.Caption = "Graph Editor - 系列書式"
     Me.Width = 790
     Me.Height = 650
-    Me.ScrollBars = fmScrollBarsVertical
+    Me.ScrollBars = fmScrollBarsBoth
     Me.ScrollWidth = 770
     Me.ScrollHeight = 740
     Me.KeepScrollBarsVisible = fmScrollBarsVertical
