@@ -93,55 +93,64 @@ End Sub
 Private Sub BuildInterface()
     Dim c As MSForms.Control
     Set mButtonHandlers = New Collection
-
     AddLabel "lblCharts", "対象グラフ（複数選択可）", 12, 10, 350, 18
     Set c = Me.Controls.Add("Forms.ListBox.1", "lstCharts")
-    c.Left = 12: c.Top = 32: c.Width = 360: c.Height = 150
+    c.Left = 12: c.Top = 32: c.Width = 360: c.Height = 140
     c.MultiSelect = fmMultiSelectMulti: c.ColumnCount = 3: c.ColumnWidths = "250 pt;0 pt;0 pt"
-
     AddLabel "lblSeries", "系列（複数選択可）", 390, 10, 360, 18
     Set c = Me.Controls.Add("Forms.ListBox.1", "lstSeries")
-    c.Left = 390: c.Top = 32: c.Width = 360: c.Height = 150
+    c.Left = 390: c.Top = 32: c.Width = 360: c.Height = 140
     c.MultiSelect = fmMultiSelectMulti: c.ColumnCount = 4: c.ColumnWidths = "250 pt;0 pt;0 pt;0 pt"
 
-    AddLabel "lblLineGroup", "■ 線（折れ線・散布図など）", 12, 195, 400, 18
-    AddCheck "chkLineColor", "線の色を変更", 20, 220, 130
-    AddCheck "chkLineWeight", "太さを変更", 170, 220, 110
-    AddText "txtLineWeight", "1.5", 285, 217, 55
-    AddLabel "lblLinePt", "pt", 345, 220, 25, 18
+    AddLabel "lblFillGroup", "■ 塗りつぶしと枠線（面・棒など）", 12, 182, 365, 18
+    AddCheck "chkSeriesFill", "塗りつぶし", 20, 205, 90
+    AddCombo "cmbFillMode", 112, 202, 125, Array("単色", "なし", "1色グラデーション")
+    AddLabel "lblFillTrans", "透明度%", 245, 206, 55, 18
+    AddText "txtFillTransparency", "0", 302, 203, 42
+    AddCheck "chkBorder", "枠線", 20, 232, 65
+    AddCombo "cmbBorderAction", 90, 229, 85, Array("単色", "削除")
+    AddText "txtBorderWeight", "1", 180, 229, 42
+    AddLabel "lblBorderPt", "pt", 224, 232, 20, 18
+    AddCombo "cmbBorderStyle", 247, 229, 105, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
+    AddLabel "lblBorderTrans", "透明度%", 20, 260, 58, 18
+    AddText "txtBorderTransparency", "0", 80, 257, 42
 
-    AddLabel "lblBorderGroup", "■ 系列の枠線", 390, 195, 360, 18
-    AddCheck "chkBorder", "枠線を変更", 398, 220, 110
-    AddCombo "cmbBorderAction", 515, 216, 105, Array("追加・書式変更", "削除")
-    AddText "txtBorderWeight", "1", 630, 217, 50
-    AddLabel "lblBorderPt", "pt", 684, 220, 25, 18
-    AddCombo "cmbBorderStyle", 715, 216, 35, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
+    AddLabel "lblLineGroup", "■ 線（折れ線・散布図など）", 390, 182, 360, 18
+    AddCheck "chkLineColor", "線を変更", 398, 205, 85
+    AddCombo "cmbLineMode", 485, 202, 80, Array("単色", "なし")
+    AddCheck "chkLineWeight", "太さ", 570, 205, 48
+    AddText "txtLineWeight", "1.5", 620, 202, 42
+    AddCombo "cmbLineStyle", 667, 202, 83, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
+    AddLabel "lblLineTrans", "透明度%", 398, 233, 58, 18
+    AddText "txtLineTransparency", "0", 458, 230, 42
+    AddLabel "lblArrowBegin", "始点", 515, 233, 30, 18
+    AddCombo "cmbBeginArrow", 547, 230, 85, Array("なし", "三角", "オープン", "ひし形", "丸")
+    AddLabel "lblArrowEnd", "終点", 638, 233, 30, 18
+    AddCombo "cmbEndArrow", 670, 230, 80, Array("なし", "三角", "オープン", "ひし形", "丸")
 
-    AddLabel "lblMarkerGroup", "■ マーカー", 12, 255, 400, 18
-    AddCheck "chkMarkerSize", "サイズを変更", 20, 280, 120
-    AddText "txtMarkerSize", "7", 145, 277, 50
-    AddLabel "lblMarkerPt", "ポイント", 200, 280, 60, 18
-    AddCheck "chkMarkerFill", "塗りつぶし色を変更", 280, 280, 160
-    AddCheck "chkMarkerLine", "枠線色を変更", 450, 280, 130
+    AddLabel "lblMarkerGroup", "■ マーカー（折れ線・散布図・レーダー）", 12, 290, 500, 18
+    AddCheck "chkMarkerStyle", "種類", 20, 314, 55
+    AddCombo "cmbMarkerStyle", 78, 311, 125, Array("自動", "なし", "円", "四角", "ひし形", "三角", "×", "+", "星")
+    AddCheck "chkMarkerSize", "サイズ", 212, 314, 65
+    AddText "txtMarkerSize", "7", 280, 311, 42
+    AddLabel "lblMarkerPt", "pt", 325, 314, 20, 18
+    AddCheck "chkMarkerFill", "塗りつぶし色", 360, 314, 110
+    AddCheck "chkMarkerLine", "枠線色", 480, 314, 80
+    AddLabel "lblMarkerNote", "※マーカー枠線の太さは系列線と独立指定できないため、色のみ対応", 20, 340, 700, 18
 
-    AddLabel "lblFillGroup", "■ 系列の塗りつぶし", 12, 315, 400, 18
-    AddCheck "chkSeriesFill", "塗りつぶし色を変更", 20, 340, 170
-
-    AddLabel "lblColorGroup", "■ 色の指定方法（色を変更する項目に共通）", 12, 375, 500, 18
-    AddCombo "cmbColorMode", 20, 399, 180, Array("固定色（パレット）", "任意のセルから取得", "系列の見出しセルから取得")
-    AddActionButton "cmdPickCell", "セルから取得", 210, 397, 105
-    AddActionButton "cmdOtherColor", "その他の色...", 325, 397, 95
-    AddLabel "lblColorPreview", "選択色", 435, 402, 50, 18
+    AddLabel "lblColorGroup", "■ 色の指定方法（チェックした色設定に共通）", 12, 370, 500, 18
+    AddCombo "cmbColorMode", 20, 393, 180, Array("固定色（パレット）", "任意のセルから取得", "系列の見出しセルから取得")
+    AddActionButton "cmdPickCell", "セルから取得", 210, 391, 105
+    AddActionButton "cmdOtherColor", "その他の色...", 325, 391, 95
+    AddLabel "lblColorPreview", "選択色", 435, 396, 50, 18
     Set c = Me.Controls.Add("Forms.Label.1", "lblColorSwatch")
-    c.Left = 490: c.Top = 397: c.Width = 28: c.Height = 22
+    c.Left = 490: c.Top = 391: c.Width = 28: c.Height = 22
     c.BackColor = mColor: c.BorderStyle = fmBorderStyleSingle
-    AddLabel "lblColorHelp", "見出しセル取得：各系列のSERIES式から系列名の参照元セルを自動判定します。", 530, 401, 230, 30
-
-    AddLabel "lblTheme", "テーマ", 20, 430, 70, 16
+    AddLabel "lblColorHelp", "見出しセル色は系列名の参照元から取得", 530, 395, 220, 25
+    AddLabel "lblTheme", "テーマ", 20, 424, 70, 16
     BuildThemePalette
-    AddLabel "lblStandard", "標準色", 20, 515, 70, 16
+    AddLabel "lblStandard", "標準色", 20, 509, 70, 16
     BuildStandardPalette
-
     AddActionButton "cmdRefresh", "一覧更新", 12, 555, 85
     AddActionButton "cmdLoadSeries", "選択グラフの系列を表示", 105, 555, 150
     AddActionButton "cmdSelectAllCharts", "グラフ全選択", 263, 555, 95
@@ -337,20 +346,19 @@ Private Sub SelectAllSeries()
 End Sub
 
 Private Sub ApplyChanges()
-    Dim doLineColor As Boolean, doLineWeight As Boolean, doBorder As Boolean
-    Dim doMarkerSize As Boolean, doMarkerFill As Boolean, doMarkerLine As Boolean, doFill As Boolean
+    Dim doLineColor As Boolean, doLineWeight As Boolean, doBorder As Boolean, doFill As Boolean
+    Dim doMarkerStyle As Boolean, doMarkerSize As Boolean, doMarkerFill As Boolean, doMarkerLine As Boolean
     Dim lineWeight As Double, borderWeight As Double, markerSize As Long
+    Dim lineTrans As Double, borderTrans As Double, fillTrans As Double
     Dim i As Long, applied As Long, skipped As Long, ok As Boolean
     Dim wsName As String, coName As String, seriesIndex As Long
-    Dim co As ChartObject, ser As Series, targetColor As Long, action As String
-    Dim isLineSeries As Boolean, needsColor As Boolean, didApply As Boolean
-
+    Dim co As ChartObject, ser As Series, targetColor As Long, isLineSeries As Boolean
+    Dim needsColor As Boolean, didApply As Boolean
     doLineColor = chkLineColor.Value: doLineWeight = chkLineWeight.Value
-    doBorder = chkBorder.Value: doMarkerSize = chkMarkerSize.Value
+    doBorder = chkBorder.Value: doFill = chkSeriesFill.Value
+    doMarkerStyle = chkMarkerStyle.Value: doMarkerSize = chkMarkerSize.Value
     doMarkerFill = chkMarkerFill.Value: doMarkerLine = chkMarkerLine.Value
-    doFill = chkSeriesFill.Value
-
-    If Not (doLineColor Or doLineWeight Or doBorder Or doMarkerSize Or doMarkerFill Or doMarkerLine Or doFill) Then
+    If Not (doLineColor Or doLineWeight Or doBorder Or doFill Or doMarkerStyle Or doMarkerSize Or doMarkerFill Or doMarkerLine) Then
         MsgBox "変更する項目にチェックを入れてください。", vbInformation: Exit Sub
     End If
     If doLineWeight Then
@@ -362,6 +370,13 @@ Private Sub ApplyChanges()
         If Not IsNumeric(txtBorderWeight.Text) Then MsgBox "枠線の太さを数値で入力してください。", vbExclamation: Exit Sub
         borderWeight = CDbl(txtBorderWeight.Text)
         If borderWeight <= 0 Or borderWeight > 10 Then MsgBox "枠線の太さは0より大きく10以下で指定してください。", vbExclamation: Exit Sub
+        If Not ReadPercent(txtBorderTransparency.Text, borderTrans) Then MsgBox "枠線の透明度は0～100で指定してください。", vbExclamation: Exit Sub
+    End If
+    If doFill And cmbFillMode.Value <> "なし" Then
+        If Not ReadPercent(txtFillTransparency.Text, fillTrans) Then MsgBox "塗りつぶしの透明度は0～100で指定してください。", vbExclamation: Exit Sub
+    End If
+    If doLineColor And cmbLineMode.Value <> "なし" Then
+        If Not ReadPercent(txtLineTransparency.Text, lineTrans) Then MsgBox "線の透明度は0～100で指定してください。", vbExclamation: Exit Sub
     End If
     If doMarkerSize Then
         If Not IsNumeric(txtMarkerSize.Text) Then MsgBox "マーカーサイズを整数で入力してください。", vbExclamation: Exit Sub
@@ -370,7 +385,6 @@ Private Sub ApplyChanges()
     End If
     If SelectedSeriesCount = 0 Then MsgBox "変更する系列を選択してください。", vbInformation: Exit Sub
     If MsgBox("選択した " & SelectedSeriesCount & " 系列に変更を適用しますか？", vbQuestion + vbYesNo) <> vbYes Then Exit Sub
-
     Application.ScreenUpdating = False
     On Error GoTo FatalError
     For i = 0 To lstSeries.ListCount - 1
@@ -378,54 +392,40 @@ Private Sub ApplyChanges()
             wsName = CStr(lstSeries.List(i, 1)): coName = CStr(lstSeries.List(i, 2))
             seriesIndex = CLng(lstSeries.List(i, 3))
             Set co = GM_GetChartObject(wsName, coName)
-            ok = Not co Is Nothing
-            didApply = False
+            ok = Not co Is Nothing: didApply = False
             If ok Then
                 If seriesIndex > co.Chart.SeriesCollection.Count Then
                     ok = False
                 Else
                     Set ser = co.Chart.SeriesCollection(seriesIndex)
                     isLineSeries = IsLineLikeSeries(ser)
-                    needsColor = (doLineColor And isLineSeries) _
+                    needsColor = (doLineColor And isLineSeries And cmbLineMode.Value <> "なし") _
                         Or (doBorder And Not isLineSeries And cmbBorderAction.Value <> "削除") _
-                        Or doMarkerFill Or doMarkerLine Or doFill
+                        Or (doFill And cmbFillMode.Value <> "なし") Or doMarkerFill Or doMarkerLine
                     targetColor = mColor
                     If needsColor And cmbColorMode.Value = "系列の見出しセルから取得" Then
                         If Not TryGetHeaderColor(ser, targetColor) Then ok = False
                     End If
                     If ok Then
-                        '「線」は折れ線・散布図等の系列線だけに適用
                         If isLineSeries Then
-                            If doLineColor Then
-                                SafeSetLineColor ser, targetColor, ok
+                            If doLineColor Or doLineWeight Then
+                                SafeSetLineFull ser, CStr(cmbLineMode.Value), targetColor, lineWeight, CStr(cmbLineStyle.Value), lineTrans, CStr(cmbBeginArrow.Value), CStr(cmbEndArrow.Value), ok
                                 didApply = True
                             End If
-                            If doLineWeight Then
-                                SafeSetLineWeight ser, lineWeight, ok
+                        Else
+                            If doBorder Then
+                                SafeSetBorderFull ser, CStr(cmbBorderAction.Value), targetColor, borderWeight, CStr(cmbBorderStyle.Value), borderTrans, ok
+                                didApply = True
+                            End If
+                            If doFill Then
+                                SafeSetFillFull ser, CStr(cmbFillMode.Value), targetColor, fillTrans, ok
                                 didApply = True
                             End If
                         End If
-                        '「系列の枠線」は面・棒・縦棒等の塗りつぶし系列に適用
-                        If doBorder And Not isLineSeries Then
-                            SafeSetBorder ser, CStr(cmbBorderAction.Value), targetColor, borderWeight, CStr(cmbBorderStyle.Value), ok
-                            didApply = True
-                        End If
-                        If doMarkerSize Then
-                            SafeSetMarkerSize ser, markerSize, ok
-                            didApply = True
-                        End If
-                        If doMarkerFill Then
-                            SafeSetMarkerColor ser, targetColor, True, ok
-                            didApply = True
-                        End If
-                        If doMarkerLine Then
-                            SafeSetMarkerColor ser, targetColor, False, ok
-                            didApply = True
-                        End If
-                        If doFill Then
-                            SafeSetSeriesFill ser, targetColor, ok
-                            didApply = True
-                        End If
+                        If doMarkerStyle Then SafeSetMarkerStyle ser, CStr(cmbMarkerStyle.Value), ok: didApply = True
+                        If doMarkerSize Then SafeSetMarkerSize ser, markerSize, ok: didApply = True
+                        If doMarkerFill Then SafeSetMarkerColor ser, targetColor, True, ok: didApply = True
+                        If doMarkerLine Then SafeSetMarkerColor ser, targetColor, False, ok: didApply = True
                     End If
                 End If
             End If
@@ -512,6 +512,94 @@ Private Sub SafeSetSeriesFill(ByVal ser As Series, ByVal colorValue As Long, ByR
     If Err.Number <> 0 Then ok = False
     On Error GoTo 0
 End Sub
+
+
+Private Function ReadPercent(ByVal textValue As String, ByRef result As Double) As Boolean
+    If Not IsNumeric(textValue) Then Exit Function
+    result = CDbl(textValue)
+    If result < 0 Or result > 100 Then Exit Function
+    result = result / 100#
+    ReadPercent = True
+End Function
+
+Private Sub SafeSetLineFull(ByVal ser As Series, ByVal modeName As String, ByVal colorValue As Long, ByVal weight As Double, ByVal styleName As String, ByVal transparency As Double, ByVal beginArrow As String, ByVal endArrow As String, ByRef ok As Boolean)
+    On Error Resume Next: Err.Clear
+    With ser.Format.Line
+        If modeName = "なし" Then
+            .Visible = msoFalse
+        Else
+            .Visible = msoTrue: .ForeColor.RGB = colorValue
+            If weight > 0 Then .Weight = weight
+            .DashStyle = GetDashStyle(styleName): .Transparency = transparency
+            .BeginArrowheadStyle = GetArrowStyle(beginArrow): .EndArrowheadStyle = GetArrowStyle(endArrow)
+        End If
+    End With
+    If Err.Number <> 0 Then ok = False
+    On Error GoTo 0
+End Sub
+
+Private Sub SafeSetBorderFull(ByVal ser As Series, ByVal modeName As String, ByVal colorValue As Long, ByVal weight As Double, ByVal styleName As String, ByVal transparency As Double, ByRef ok As Boolean)
+    On Error Resume Next: Err.Clear
+    With ser.Format.Line
+        If modeName = "削除" Or modeName = "なし" Then
+            .Visible = msoFalse
+        Else
+            .Visible = msoTrue: .ForeColor.RGB = colorValue: .Weight = weight
+            .DashStyle = GetDashStyle(styleName): .Transparency = transparency
+        End If
+    End With
+    If Err.Number <> 0 Then ok = False
+    On Error GoTo 0
+End Sub
+
+Private Sub SafeSetFillFull(ByVal ser As Series, ByVal modeName As String, ByVal colorValue As Long, ByVal transparency As Double, ByRef ok As Boolean)
+    On Error Resume Next: Err.Clear
+    With ser.Format.Fill
+        If modeName = "なし" Then
+            .Visible = msoFalse
+        Else
+            .Visible = msoTrue: .ForeColor.RGB = colorValue
+            If modeName = "1色グラデーション" Then
+                .OneColorGradient msoGradientHorizontal, 1, 0.5
+            Else
+                .Solid: .Transparency = transparency
+            End If
+        End If
+    End With
+    If Err.Number <> 0 Then ok = False
+    On Error GoTo 0
+End Sub
+
+Private Sub SafeSetMarkerStyle(ByVal ser As Series, ByVal styleName As String, ByRef ok As Boolean)
+    On Error Resume Next: Err.Clear
+    ser.MarkerStyle = GetMarkerStyle(styleName)
+    If Err.Number <> 0 Then ok = False
+    On Error GoTo 0
+End Sub
+
+Private Function GetMarkerStyle(ByVal styleName As String) As XlMarkerStyle
+    Select Case styleName
+        Case "なし": GetMarkerStyle = xlMarkerStyleNone
+        Case "円": GetMarkerStyle = xlMarkerStyleCircle
+        Case "四角": GetMarkerStyle = xlMarkerStyleSquare
+        Case "ひし形": GetMarkerStyle = xlMarkerStyleDiamond
+        Case "三角": GetMarkerStyle = xlMarkerStyleTriangle
+        Case "×": GetMarkerStyle = xlMarkerStyleX
+        Case "+": GetMarkerStyle = xlMarkerStylePlus
+        Case "星": GetMarkerStyle = xlMarkerStyleStar
+        Case Else: GetMarkerStyle = xlMarkerStyleAutomatic
+    End Select
+End Function
+
+Private Function GetArrowStyle(ByVal styleName As String) As MsoArrowheadStyle
+    Select Case styleName
+        Case "三角": GetArrowStyle = msoArrowheadTriangle
+        Case "オープン": GetArrowStyle = msoArrowheadOpen
+        Case "ひし形": GetArrowStyle = msoArrowheadDiamond
+        Case "丸": GetArrowStyle = msoArrowheadOval
+        Case Else: GetArrowStyle = msoArrowheadNone
+    End Select
+End Function
 
 Private Function TryGetHeaderColor(ByVal ser As Series, ByRef colorValue As Long) As Boolean
     Dim f As String, arg As String, bang As Long, sheetPart As String, addressPart As String
@@ -646,4 +734,32 @@ End Property
 
 Private Property Get txtMarkerSize() As MSForms.TextBox
     Set txtMarkerSize = Me.Controls("txtMarkerSize")
+End Property
+
+Private Property Get chkMarkerStyle() As MSForms.CheckBox
+    Set chkMarkerStyle = Me.Controls("chkMarkerStyle")
+End Property
+Private Property Get cmbMarkerStyle() As MSForms.ComboBox
+    Set cmbMarkerStyle = Me.Controls("cmbMarkerStyle")
+End Property
+Private Property Get cmbFillMode() As MSForms.ComboBox
+    Set cmbFillMode = Me.Controls("cmbFillMode")
+End Property
+Private Property Get txtFillTransparency() As MSForms.TextBox
+    Set txtFillTransparency = Me.Controls("txtFillTransparency")
+End Property
+Private Property Get cmbLineMode() As MSForms.ComboBox
+    Set cmbLineMode = Me.Controls("cmbLineMode")
+End Property
+Private Property Get cmbLineStyle() As MSForms.ComboBox
+    Set cmbLineStyle = Me.Controls("cmbLineStyle")
+End Property
+Private Property Get txtLineTransparency() As MSForms.TextBox
+    Set txtLineTransparency = Me.Controls("txtLineTransparency")
+End Property
+Private Property Get cmbBeginArrow() As MSForms.ComboBox
+    Set cmbBeginArrow = Me.Controls("cmbBeginArrow")
+End Property
+Private Property Get cmbEndArrow() As MSForms.ComboBox
+    Set cmbEndArrow = Me.Controls("cmbEndArrow")
 End Property
