@@ -1,6 +1,17 @@
 Option Explicit
 
 #If VBA7 Then
+#If Win64 Then
+Private Declare PtrSafe Function FindWindow Lib "user32" Alias "FindWindowA" (ByVal lpClassName As String, ByVal lpWindowName As String) As LongPtr
+Private Declare PtrSafe Function GetWindowLongPtr Lib "user32" Alias "GetWindowLongPtrA" (ByVal hwnd As LongPtr, ByVal nIndex As Long) As LongPtr
+Private Declare PtrSafe Function SetWindowLongPtr Lib "user32" Alias "SetWindowLongPtrA" (ByVal hwnd As LongPtr, ByVal nIndex As Long, ByVal dwNewLong As LongPtr) As LongPtr
+Private Declare PtrSafe Function SetWindowPos Lib "user32" (ByVal hwnd As LongPtr, ByVal hWndInsertAfter As LongPtr, ByVal x As Long, ByVal y As Long, ByVal cx As Long, ByVal cy As Long, ByVal uFlags As Long) As Long
+#Else
+Private Declare PtrSafe Function FindWindow Lib "user32" Alias "FindWindowA" (ByVal lpClassName As String, ByVal lpWindowName As String) As Long
+Private Declare PtrSafe Function GetWindowLongPtr Lib "user32" Alias "GetWindowLongA" (ByVal hwnd As Long, ByVal nIndex As Long) As Long
+Private Declare PtrSafe Function SetWindowLongPtr Lib "user32" Alias "SetWindowLongA" (ByVal hwnd As Long, ByVal nIndex As Long, ByVal dwNewLong As Long) As Long
+Private Declare PtrSafe Function SetWindowPos Lib "user32" (ByVal hwnd As Long, ByVal hWndInsertAfter As Long, ByVal x As Long, ByVal y As Long, ByVal cx As Long, ByVal cy As Long, ByVal uFlags As Long) As Long
+#End If
 Private Type CHOOSECOLOR
     lStructSize As Long
     hwndOwner As LongPtr
@@ -14,6 +25,10 @@ Private Type CHOOSECOLOR
 End Type
 Private Declare PtrSafe Function ChooseColor Lib "comdlg32.dll" Alias "ChooseColorA" (pChoosecolor As CHOOSECOLOR) As Long
 #Else
+Private Declare Function FindWindow Lib "user32" Alias "FindWindowA" (ByVal lpClassName As String, ByVal lpWindowName As String) As Long
+Private Declare Function GetWindowLongPtr Lib "user32" Alias "GetWindowLongA" (ByVal hwnd As Long, ByVal nIndex As Long) As Long
+Private Declare Function SetWindowLongPtr Lib "user32" Alias "SetWindowLongA" (ByVal hwnd As Long, ByVal nIndex As Long, ByVal dwNewLong As Long) As Long
+Private Declare Function SetWindowPos Lib "user32" (ByVal hwnd As Long, ByVal hWndInsertAfter As Long, ByVal x As Long, ByVal y As Long, ByVal cx As Long, ByVal cy As Long, ByVal uFlags As Long) As Long
 Private Type CHOOSECOLOR
     lStructSize As Long
     hwndOwner As Long
@@ -35,13 +50,47 @@ Private mLoading As Boolean
 
 Private Sub UserForm_Initialize()
     Me.Caption = "Graph Editor - 系列書式"
-    Me.Width = 900
-    Me.Height = 790
+    Me.Width = 780
+    Me.Height = 660
+    Me.ScrollBars = fmScrollBarsBoth
+    Me.ScrollWidth = 900
+    Me.ScrollHeight = 740
+    Me.KeepScrollBarsVisible = fmScrollBarsBoth
     Me.StartUpPosition = 1
     mColor = RGB(68, 114, 196)
     mColorMode = "固定色"
     BuildInterface
     LoadCharts
+End Sub
+
+Private Sub UserForm_Activate()
+    EnableFormResize
+End Sub
+
+Private Sub EnableFormResize()
+    Const GWL_STYLE As Long = -16
+    Const WS_THICKFRAME As Long = &H40000
+    Const WS_MINIMIZEBOX As Long = &H20000
+    Const WS_MAXIMIZEBOX As Long = &H10000
+    Const SWP_NOMOVE As Long = &H2
+    Const SWP_NOSIZE As Long = &H1
+    Const SWP_NOZORDER As Long = &H4
+    Const SWP_FRAMECHANGED As Long = &H20
+#If VBA7 Then
+    Dim hwndForm As LongPtr, styleValue As LongPtr
+#Else
+    Dim hwndForm As Long, styleValue As Long
+#End If
+    On Error Resume Next
+    hwndForm = FindWindow("ThunderDFrame", Me.Caption)
+    If hwndForm = 0 Then hwndForm = FindWindow("ThunderXFrame", Me.Caption)
+    If hwndForm <> 0 Then
+        styleValue = GetWindowLongPtr(hwndForm, GWL_STYLE)
+        styleValue = styleValue Or WS_THICKFRAME Or WS_MINIMIZEBOX Or WS_MAXIMIZEBOX
+        SetWindowLongPtr hwndForm, GWL_STYLE, styleValue
+        SetWindowPos hwndForm, 0, 0, 0, 0, 0, SWP_NOMOVE Or SWP_NOSIZE Or SWP_NOZORDER Or SWP_FRAMECHANGED
+    End If
+    On Error GoTo 0
 End Sub
 
 Private Sub BuildInterface()
@@ -58,7 +107,7 @@ Private Sub BuildInterface()
     c.Left = 450: c.Top = 32: c.Width = 420: c.Height = 150
     c.MultiSelect = fmMultiSelectMulti: c.ColumnCount = 4: c.ColumnWidths = "300 pt;0 pt;0 pt;0 pt"
 
-    AddLabel "lblLineGroup", "■ 線", 12, 195, 400, 18
+    AddLabel "lblLineGroup", "■ 線（折れ線・散布図など）", 12, 195, 400, 18
     AddCheck "chkLineColor", "線の色を変更", 20, 220, 130
     AddCheck "chkLineWeight", "太さを変更", 170, 220, 110
     AddText "txtLineWeight", "1.5", 285, 217, 55
@@ -297,6 +346,7 @@ Private Sub ApplyChanges()
     Dim i As Long, applied As Long, skipped As Long, ok As Boolean
     Dim wsName As String, coName As String, seriesIndex As Long
     Dim co As ChartObject, ser As Series, targetColor As Long, action As String
+    Dim isLineSeries As Boolean, needsColor As Boolean
 
     doLineColor = chkLineColor.Value: doLineWeight = chkLineWeight.Value
     doBorder = chkBorder.Value: doMarkerSize = chkMarkerSize.Value
@@ -337,14 +387,24 @@ Private Sub ApplyChanges()
                     ok = False
                 Else
                     Set ser = co.Chart.SeriesCollection(seriesIndex)
+                    isLineSeries = IsLineLikeSeries(ser)
+                    needsColor = (doLineColor And isLineSeries) _
+                        Or (doBorder And Not isLineSeries And cmbBorderAction.Value <> "削除") _
+                        Or doMarkerFill Or doMarkerLine Or doFill
                     targetColor = mColor
-                    If cmbColorMode.Value = "系列の見出しセルから取得" Then
+                    If needsColor And cmbColorMode.Value = "系列の見出しセルから取得" Then
                         If Not TryGetHeaderColor(ser, targetColor) Then ok = False
                     End If
                     If ok Then
-                        If doLineColor Then SafeSetLineColor ser, targetColor, ok
-                        If doLineWeight Then SafeSetLineWeight ser, lineWeight, ok
-                        If doBorder Then SafeSetBorder ser, CStr(cmbBorderAction.Value), targetColor, borderWeight, CStr(cmbBorderStyle.Value), ok
+                        '「線」は折れ線・散布図等の系列線だけに適用
+                        If isLineSeries Then
+                            If doLineColor Then SafeSetLineColor ser, targetColor, ok
+                            If doLineWeight Then SafeSetLineWeight ser, lineWeight, ok
+                        End If
+                        '「系列の枠線」は面・棒・縦棒等の塗りつぶし系列に適用
+                        If doBorder And Not isLineSeries Then
+                            SafeSetBorder ser, CStr(cmbBorderAction.Value), targetColor, borderWeight, CStr(cmbBorderStyle.Value), ok
+                        End If
                         If doMarkerSize Then SafeSetMarkerSize ser, markerSize, ok
                         If doMarkerFill Then SafeSetMarkerColor ser, targetColor, True, ok
                         If doMarkerLine Then SafeSetMarkerColor ser, targetColor, False, ok
@@ -363,6 +423,23 @@ FatalError:
     Application.ScreenUpdating = True
     MsgBox "処理中にエラーが発生しました。" & vbCrLf & Err.Number & " : " & Err.Description, vbExclamation
 End Sub
+
+Private Function IsLineLikeSeries(ByVal ser As Series) As Boolean
+    On Error GoTo NotLine
+    Select Case ser.ChartType
+        Case xlLine, xlLineStacked, xlLineStacked100, _
+             xlLineMarkers, xlLineMarkersStacked, xlLineMarkersStacked100, _
+             xlXYScatter, xlXYScatterLines, xlXYScatterLinesNoMarkers, _
+             xlXYScatterSmooth, xlXYScatterSmoothNoMarkers, _
+             xlRadar, xlRadarMarkers, xl3DLine
+            IsLineLikeSeries = True
+        Case Else
+            IsLineLikeSeries = False
+    End Select
+    Exit Function
+NotLine:
+    IsLineLikeSeries = False
+End Function
 
 Private Sub SafeSetLineColor(ByVal ser As Series, ByVal colorValue As Long, ByRef ok As Boolean)
     On Error Resume Next: Err.Clear
