@@ -490,19 +490,66 @@ Private Property Get SelectedSeriesCount() As Long
     Next i
 End Property
 
-Private Property Get lstCharts() As MSForms.ListBox: Set lstCharts = Me.Controls("lstCharts"): End Property
-Private Property Get lstSeries() As MSForms.ListBox: Set lstSeries = Me.Controls("lstSeries"): End Property
-Private Property Get lblStatus() As MSForms.Label: Set lblStatus = Me.Controls("lblStatus"): End Property
-Private Property Get chkLineColor() As MSForms.CheckBox: Set chkLineColor = Me.Controls("chkLineColor"): End Property
-Private Property Get chkLineWeight() As MSForms.CheckBox: Set chkLineWeight = Me.Controls("chkLineWeight"): End Property
-Private Property Get chkBorder() As MSForms.CheckBox: Set chkBorder = Me.Controls("chkBorder"): End Property
-Private Property Get chkMarkerSize() As MSForms.CheckBox: Set chkMarkerSize = Me.Controls("chkMarkerSize"): End Property
-Private Property Get chkMarkerFill() As MSForms.CheckBox: Set chkMarkerFill = Me.Controls("chkMarkerFill"): End Property
-Private Property Get chkMarkerLine() As MSForms.CheckBox: Set chkMarkerLine = Me.Controls("chkMarkerLine"): End Property
-Private Property Get chkSeriesFill() As MSForms.CheckBox: Set chkSeriesFill = Me.Controls("chkSeriesFill"): End Property
-Private Property Get cmbBorderAction() As MSForms.ComboBox: Set cmbBorderAction = Me.Controls("cmbBorderAction"): End Property
-Private Property Get cmbBorderStyle() As MSForms.ComboBox: Set cmbBorderStyle = Me.Controls("cmbBorderStyle"): End Property
-Private Property Get cmbColorMode() As MSForms.ComboBox: Set cmbColorMode = Me.Controls("cmbColorMode"): End Property
-Private Property Get txtLineWeight() As MSForms.TextBox: Set txtLineWeight = Me.Controls("txtLineWeight"): End Property
-Private Property Get txtBorderWeight() As MSForms.TextBox: Set txtBorderWeight = Me.Controls("txtBorderWeight"): End Property
-Private Property Get txtMarkerSize() As MSForms.TextBox: Set txtMarkerSize = Me.Controls("txtMarkerSize"): End Property
+Private Property Get lstCharts() As MSForms.ListBox
+    Set lstCharts = Me.Controls("lstCharts")
+End Property
+
+Private Property Get lstSeries() As MSForms.ListBox
+    Set lstSeries = Me.Controls("lstSeries")
+End Property
+
+Private Property Get lblStatus() As MSForms.Label
+    Set lblStatus = Me.Controls("lblStatus")
+End Property
+
+Private Property Get chkLineColor() As MSForms.CheckBox
+    Set chkLineColor = Me.Controls("chkLineColor")
+End Property
+
+Private Property Get chkLineWeight() As MSForms.CheckBox
+    Set chkLineWeight = Me.Controls("chkLineWeight")
+End Property
+
+Private Property Get chkBorder() As MSForms.CheckBox
+    Set chkBorder = Me.Controls("chkBorder")
+End Property
+
+Private Property Get chkMarkerSize() As MSForms.CheckBox
+    Set chkMarkerSize = Me.Controls("chkMarkerSize")
+End Property
+
+Private Property Get chkMarkerFill() As MSForms.CheckBox
+    Set chkMarkerFill = Me.Controls("chkMarkerFill")
+End Property
+
+Private Property Get chkMarkerLine() As MSForms.CheckBox
+    Set chkMarkerLine = Me.Controls("chkMarkerLine")
+End Property
+
+Private Property Get chkSeriesFill() As MSForms.CheckBox
+    Set chkSeriesFill = Me.Controls("chkSeriesFill")
+End Property
+
+Private Property Get cmbBorderAction() As MSForms.ComboBox
+    Set cmbBorderAction = Me.Controls("cmbBorderAction")
+End Property
+
+Private Property Get cmbBorderStyle() As MSForms.ComboBox
+    Set cmbBorderStyle = Me.Controls("cmbBorderStyle")
+End Property
+
+Private Property Get cmbColorMode() As MSForms.ComboBox
+    Set cmbColorMode = Me.Controls("cmbColorMode")
+End Property
+
+Private Property Get txtLineWeight() As MSForms.TextBox
+    Set txtLineWeight = Me.Controls("txtLineWeight")
+End Property
+
+Private Property Get txtBorderWeight() As MSForms.TextBox
+    Set txtBorderWeight = Me.Controls("txtBorderWeight")
+End Property
+
+Private Property Get txtMarkerSize() As MSForms.TextBox
+    Set txtMarkerSize = Me.Controls("txtMarkerSize")
+End Property
