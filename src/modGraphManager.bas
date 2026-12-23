@@ -12,14 +12,24 @@ Public Sub GraphEditor_Launch()
     Dim targetBook As Workbook
     On Error GoTo EH
 
-    Set targetBook = Application.ActiveWorkbook
-    If targetBook Is Nothing Then
-        MsgBox "No editable workbook is active. Open the workbook to edit and try again.", vbInformation
-        Exit Sub
-    End If
-    If targetBook Is ThisWorkbook Or targetBook.IsAddin Then
-        MsgBox "Activate a regular workbook before starting Graph Editor.", vbInformation
-        Exit Sub
+    If ThisWorkbook.IsAddin Then
+        ' Add-in mode: edit the active workbook, never the add-in itself.
+        Set targetBook = Application.ActiveWorkbook
+        If targetBook Is Nothing Then
+            MsgBox "No editable workbook is active. Open the workbook to edit and try again.", vbInformation
+            Exit Sub
+        End If
+        If targetBook Is ThisWorkbook Or targetBook.IsAddin Then
+            MsgBox "Activate a regular workbook before starting Graph Editor.", vbInformation
+            Exit Sub
+        End If
+    Else
+        ' Embedded mode: edit the workbook that contains this macro.
+        Set targetBook = ThisWorkbook
+        If targetBook.IsAddin Then
+            MsgBox "The host workbook cannot be used as an editing target.", vbInformation
+            Exit Sub
+        End If
     End If
 
     ' Keep a single editor window. Reopening from another workbook retargets it.
