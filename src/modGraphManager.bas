@@ -1,22 +1,46 @@
 Attribute VB_Name = "modGraphManager"
 Option Explicit
 
-' Start the Graph Editor
+' Workbook currently being edited by Graph Editor.
+' The form captures this reference when it opens, so changing the active
+' workbook while the modeless form is open does not redirect operations.
+Public GM_TargetWorkbook As Workbook
+Public GM_FormIsOpen As Boolean
+
+' Start the Graph Editor for the active workbook.
 Public Sub GraphEditor_Launch()
+    Dim targetBook As Workbook
     On Error GoTo EH
+
+    Set targetBook = Application.ActiveWorkbook
+    If targetBook Is Nothing Then
+        MsgBox "編集対象のExcelブックがありません。先に対象ブックを開いてください。", vbInformation
+        Exit Sub
+    End If
+    If targetBook Is ThisWorkbook Or targetBook.IsAddin Then
+        MsgBox "編集対象のExcelブックをアクティブにしてから起動してください。", vbInformation
+        Exit Sub
+    End If
+
+    ' Keep a single editor window. Reopening from another workbook retargets it.
+    If GM_FormIsOpen Then Unload frmGraphManager
+    Set GM_TargetWorkbook = targetBook
     frmGraphManager.Show vbModeless
     Exit Sub
+
 EH:
     MsgBox "Unable to start Graph Editor." & vbCrLf & _
            Err.Number & " : " & Err.Description, vbExclamation
 End Sub
 
-' Get a chart by worksheet name and chart object name
-Public Function GM_GetChartObject(ByVal wsName As String, _
+' Get a chart from the explicitly selected target workbook.
+Public Function GM_GetChartObject(ByVal targetBook As Workbook, _
+                                  ByVal wsName As String, _
                                   ByVal chartName As String) As ChartObject
     Dim ws As Worksheet
     On Error GoTo EH
-    Set ws = ThisWorkbook.Worksheets(wsName)
+    If targetBook Is Nothing Then Exit Function
+    Set ws = targetBook.Worksheets(wsName)
     Set GM_GetChartObject = ws.ChartObjects(chartName)
     Exit Function
 EH:
