@@ -114,12 +114,13 @@ Private Sub BuildInterface()
     AddText "txtFillTransparency", "0", 80, 193, 42
     AddCheck "chkBorder", "枠線", 18, 225, 62
     AddCombo "cmbBorderAction", 108, 222, 112, Array("単色", "削除")
-    AddText "txtBorderWeight", "1", 190, 222, 38
-    AddLabel "lblBorderPt", "pt", 230, 225, 18, 18
-    AddLabel "lblBorderStyle", "線種", 18, 253, 45, 18
-    AddCombo "cmbBorderStyle", 80, 250, 112, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
-    AddLabel "lblBorderTrans", "透明度%", 18, 281, 58, 18
-    AddText "txtBorderTransparency", "0", 80, 278, 42
+    AddLabel "lblBorderWeight", "太さ", 18, 253, 45, 18
+    AddText "txtBorderWeight", "1", 80, 250, 42
+    AddLabel "lblBorderPt", "pt", 128, 253, 18, 18
+    AddLabel "lblBorderStyle", "線種", 18, 281, 45, 18
+    AddCombo "cmbBorderStyle", 80, 278, 112, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
+    AddLabel "lblBorderTrans", "透明度%", 18, 309, 58, 18
+    AddText "txtBorderTransparency", "0", 80, 306, 42
 
     AddLabel "lblLineGroup", "■ 線", 292, 145, 265, 18
     AddCheck "chkLineColor", "線の書式", 298, 168, 82
@@ -129,11 +130,11 @@ Private Sub BuildInterface()
     AddLabel "lblLineStyle", "線種", 298, 228, 45, 18
     AddCombo "cmbLineStyle", 390, 225, 112, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
     AddLabel "lblLineTrans", "透明度%", 298, 258, 58, 18
-    AddText "txtLineTransparency", "0", 360, 255, 42
-    AddLabel "lblArrowBegin", "始点", 298, 288, 30, 18
-    AddCombo "cmbBeginArrow", 330, 285, 112, Array("なし", "三角", "オープン", "ひし形", "丸")
-    AddLabel "lblArrowEnd", "終点", 298, 318, 30, 18
-    AddCombo "cmbEndArrow", 330, 315, 112, Array("なし", "三角", "オープン", "ひし形", "丸")
+    AddText "txtLineTransparency", "0", 390, 255, 42
+    AddLabel "lblArrowBegin", "始点", 298, 288, 45, 18
+    AddCombo "cmbBeginArrow", 390, 285, 112, Array("なし", "三角", "オープン", "ひし形", "丸")
+    AddLabel "lblArrowEnd", "終点", 298, 318, 45, 18
+    AddCombo "cmbEndArrow", 390, 315, 112, Array("なし", "三角", "オープン", "ひし形", "丸")
 
     AddLabel "lblMarkerGroup", "■ マーカー", 572, 145, 263, 18
     AddCheck "chkMarkerStyle", "種類", 578, 168, 62
