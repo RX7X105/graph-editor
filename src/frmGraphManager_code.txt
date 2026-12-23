@@ -729,17 +729,40 @@ EH:
 End Sub
 
 Private Sub DeleteSelectedScatterArrows()
-    Dim i As Long, deleted As Long, wsName As String, coName As String, co As ChartObject
-    If SelectedSeriesCount = 0 Then MsgBox "矢印を削除するグラフの系列を選択してください。", vbInformation: Exit Sub
-    If MsgBox("選択した系列が含まれるグラフのGraph Editor作成矢印を削除しますか？", vbQuestion + vbYesNo) <> vbYes Then Exit Sub
-    For i = 0 To lstSeries.ListCount - 1
-        If lstSeries.Selected(i) Then
-            wsName = CStr(lstSeries.List(i, 1)): coName = CStr(lstSeries.List(i, 2))
-            Set co = GM_GetChartObject(wsName, coName)
-            If Not co Is Nothing Then deleted = deleted + GM_DeleteScatterSequenceArrows(co)
-        End If
+    Dim i As Long, deleted As Long, wsName As String, coName As String
+    Dim co As ChartObject, chartSelected As Boolean
+
+    ' グラフ一覧で選択されているグラフを優先。系列選択は不要。
+    For i = 0 To lstCharts.ListCount - 1
+        If lstCharts.Selected(i) Then chartSelected = True
     Next i
+
+    If chartSelected Then
+        If MsgBox("選択したグラフ内のGraph Editor作成矢印を削除しますか？", vbQuestion + vbYesNo) <> vbYes Then Exit Sub
+        For i = 0 To lstCharts.ListCount - 1
+            If lstCharts.Selected(i) Then
+                wsName = CStr(lstCharts.List(i, 1)): coName = CStr(lstCharts.List(i, 2))
+                Set co = GM_GetChartObject(wsName, coName)
+                If Not co Is Nothing Then deleted = deleted + GM_DeleteScatterSequenceArrows(co)
+            End If
+        Next i
+    Else
+        ' グラフ一覧で未選択の場合は、選択系列が属するグラフを対象にする
+        If SelectedSeriesCount = 0 Then
+            MsgBox "矢印を削除するグラフ、またはそのグラフの系列を選択してください。", vbInformation
+            Exit Sub
+        End If
+        If MsgBox("選択系列が属するグラフ内のGraph Editor作成矢印を削除しますか？", vbQuestion + vbYesNo) <> vbYes Then Exit Sub
+        For i = 0 To lstSeries.ListCount - 1
+            If lstSeries.Selected(i) Then
+                wsName = CStr(lstSeries.List(i, 1)): coName = CStr(lstSeries.List(i, 2))
+                Set co = GM_GetChartObject(wsName, coName)
+                If Not co Is Nothing Then deleted = deleted + GM_DeleteScatterSequenceArrows(co)
+            End If
+        Next i
+    End If
     lblStatus.Caption = "矢印を " & deleted & " 本削除しました。"
+    MsgBox lblStatus.Caption, vbInformation
 End Sub
 
 Private Function IsLineLikeSeries(ByVal ser As Series) As Boolean
