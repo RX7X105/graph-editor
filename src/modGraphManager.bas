@@ -14,11 +14,11 @@ Public Sub GraphEditor_Launch()
 
     Set targetBook = Application.ActiveWorkbook
     If targetBook Is Nothing Then
-        MsgBox "編集対象のExcelブックがありません。先に対象ブックを開いてください。", vbInformation
+        MsgBox "No editable workbook is active. Open the workbook to edit and try again.", vbInformation
         Exit Sub
     End If
     If targetBook Is ThisWorkbook Or targetBook.IsAddin Then
-        MsgBox "編集対象のExcelブックをアクティブにしてから起動してください。", vbInformation
+        MsgBox "Activate a regular workbook before starting Graph Editor.", vbInformation
         Exit Sub
     End If
 
