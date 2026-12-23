@@ -22,7 +22,8 @@ Public Function GM_ApplyPointLabelFormatting(ByVal ser As Series, ByVal startPoi
                     .Color = olderColor
                 End If
                 If applySize Then .Size = fontSize
-                If applyBold Then .Bold = True
+                ' チェックありなら太字、なしなら標準に戻す
+                .Bold = applyBold
             End With
         End If
     Next i
@@ -114,6 +115,7 @@ Public Function GM_CreateScatterSequenceArrows(ByVal co As ChartObject, ByVal se
         End If
         Set shp = chartObj.Shapes.AddLine(CSng(px(seg)), CSng(py(seg)), CSng(px(seg + 1)), CSng(py(seg + 1)))
         shp.Name = GM_ARROW_PREFIX & Format$(seg, "0000")
+        shp.AlternativeText = "GraphEditorScatterSequenceArrow"
         With shp.Line
             .ForeColor.RGB = colorValue
             .Weight = lineWeight
@@ -128,13 +130,22 @@ Failed:
 End Function
 
 Public Function GM_DeleteScatterSequenceArrows(ByVal co As ChartObject) As Long
-    Dim i As Long, shp As Shape
+    Dim i As Long, shp As Shape, isOwned As Boolean
+    If co Is Nothing Then Exit Function
     On Error Resume Next
     For i = co.Chart.Shapes.Count To 1 Step -1
+        Set shp = Nothing
         Set shp = co.Chart.Shapes(i)
-        If Left$(shp.Name, Len(GM_ARROW_PREFIX)) = GM_ARROW_PREFIX Then
-            shp.Delete
-            GM_DeleteScatterSequenceArrows = GM_DeleteScatterSequenceArrows + 1
+        If Not shp Is Nothing Then
+            isOwned = False
+            ' 旧版との互換性：名前の接頭辞で識別
+            isOwned = (Left$(shp.Name, Len(GM_ARROW_PREFIX)) = GM_ARROW_PREFIX)
+            ' 新版：AlternativeText の識別情報でも判定
+            If Not isOwned Then isOwned = (shp.AlternativeText = "GraphEditorScatterSequenceArrow")
+            If isOwned Then
+                shp.Delete
+                GM_DeleteScatterSequenceArrows = GM_DeleteScatterSequenceArrows + 1
+            End If
         End If
     Next i
     On Error GoTo 0
