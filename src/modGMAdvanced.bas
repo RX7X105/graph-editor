@@ -57,8 +57,7 @@ End Function
 
 Public Function GM_CreateScatterSequenceArrows(ByVal co As ChartObject, ByVal ser1 As Series, _
     ByVal ser2 As Series, ByVal startPoint As Long, ByVal latestColor As Long, _
-    ByVal previousColor As Long, ByVal olderColor As Long, ByVal lineWeight As Double, _
-    ByVal lineStyle As String, ByVal endArrowStyle As String) As Long
+    ByVal previousColor As Long, ByVal olderColor As Long) As Long
 
     Dim chartObj As Chart, axX As Axis, axY As Axis, axisGroup As XlAxisGroup
     Dim x1 As Variant, y1 As Variant, x2 As Variant, y2 As Variant
@@ -68,7 +67,6 @@ Public Function GM_CreateScatterSequenceArrows(ByVal co As ChartObject, ByVal se
     Dim xMin As Double, xMax As Double, yMin As Double, yMax As Double
     Dim leftPos As Double, topPos As Double, plotW As Double, plotH As Double
     Dim shp As Shape, seg As Long, colorValue As Long, pairNo As Long
-    Dim dashValue As MsoLineDashStyle, arrowValue As MsoArrowheadStyle
 
     On Error GoTo Failed
     If co Is Nothing Then GoTo Failed
@@ -124,9 +122,6 @@ Public Function GM_CreateScatterSequenceArrows(ByVal co As ChartObject, ByVal se
 
     If count < 2 Then GoTo Failed
 
-    dashValue = GM_GetDashStyle(lineStyle)
-    arrowValue = GM_GetArrowStyle(endArrowStyle)
-
     ' Graph Editorが作成した既存矢印だけを作り直す。
     GM_DeleteScatterSequenceArrows co
 
@@ -146,16 +141,15 @@ Public Function GM_CreateScatterSequenceArrows(ByVal co As ChartObject, ByVal se
         shp.Name = GM_ARROW_PREFIX & Format$(seg, "0000")
         shp.AlternativeText = "GraphEditorScatterSequenceArrow"
 
-        ' 矢印先端などの設定後にDashStyleを設定し、選択した線種を確実に反映させる。
+        ' 元マクロと同じ書式に固定：0.5pt・破線・始点なし・終点三角。
         With shp.Line
             .Visible = msoTrue
             .ForeColor.RGB = colorValue
-            .Weight = lineWeight
+            .Weight = 0.5
+            .DashStyle = msoLineDash
             .BeginArrowheadStyle = msoArrowheadNone
-            .EndArrowheadStyle = arrowValue
+            .EndArrowheadStyle = msoArrowheadTriangle
         End With
-        ' 矢印形状の設定後に線種を適用。Office側の再設定で実線に戻るのを避けるため最後に指定する。
-        shp.Line.DashStyle = dashValue
     Next seg
 
     GM_CreateScatterSequenceArrows = count - 1
@@ -249,22 +243,3 @@ Private Sub GM_MapXY(ByVal xVal As Double, ByVal yVal As Double, _
     py = topPos + plotH - fy * plotH
 End Sub
 
-Private Function GM_GetDashStyle(ByVal styleName As String) As MsoLineDashStyle
-    Select Case styleName
-        Case "点線": GM_GetDashStyle = msoLineRoundDot
-        Case "破線": GM_GetDashStyle = msoLineDash
-        Case "一点鎖線": GM_GetDashStyle = msoLineDashDot
-        Case "二点鎖線": GM_GetDashStyle = msoLineDashDotDot
-        Case Else: GM_GetDashStyle = msoLineSolid
-    End Select
-End Function
-
-Private Function GM_GetArrowStyle(ByVal styleName As String) As MsoArrowheadStyle
-    Select Case styleName
-        Case "三角": GM_GetArrowStyle = msoArrowheadTriangle
-        Case "オープン": GM_GetArrowStyle = msoArrowheadOpen
-        Case "ひし形": GM_GetArrowStyle = msoArrowheadDiamond
-        Case "丸": GM_GetArrowStyle = msoArrowheadOval
-        Case Else: GM_GetArrowStyle = msoArrowheadNone
-    End Select
-End Function
