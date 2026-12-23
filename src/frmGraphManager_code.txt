@@ -240,6 +240,7 @@ Private Sub BuildInterface()
     AddLabel "lblLabelColorInfo", "色は「最新・1つ前・それ以前」の3色を使用", 395, 531, 430, 18
 
     AddCheck "chkAdvancedMarkers", "マーカーサイズ", 18, 555, 100
+    AddCheck "chkAdvancedMarkerColors", "マーカー色も変更", 555, 555, 115
     AddLabel "lblMarkerStartPoint", "開始点", 122, 558, 42, 18
     AddText "txtMarkerStartPoint", "1", 166, 554, 38
     AddLabel "lblMarkerLatestSize", "最新", 215, 558, 30, 18
@@ -625,8 +626,8 @@ Private Sub ApplyAdvancedPointFormatting()
     Dim sLatest As Long, sPrevious As Long, sOlder As Long
     Dim wsName As String, coName As String, seriesIndex As Long
     Dim co As ChartObject, ser As Series, ok As Boolean
-    If Not chkAdvancedLabels.Value And Not chkAdvancedMarkers.Value Then
-        MsgBox "データラベルまたはマーカーサイズを選択してください。", vbInformation
+    If Not chkAdvancedLabels.Value And Not chkAdvancedMarkers.Value And Not chkAdvancedMarkerColors.Value Then
+        MsgBox "データラベル、マーカーサイズ、またはマーカー色を選択してください。", vbInformation
         Exit Sub
     End If
     If SelectedSeriesCount = 0 Then
@@ -643,16 +644,18 @@ Private Sub ApplyAdvancedPointFormatting()
             If labelSize < 1 Or labelSize > 72 Then MsgBox "文字サイズは1～72で指定してください。", vbExclamation: Exit Sub
         End If
     End If
-    If chkAdvancedMarkers.Value Then
+    If chkAdvancedMarkers.Value Or chkAdvancedMarkerColors.Value Then
         If Not IsNumeric(txtMarkerStartPoint.Text) Then MsgBox "マーカーの開始点は整数で指定してください。", vbExclamation: Exit Sub
         startMarker = CLng(txtMarkerStartPoint.Text)
         If startMarker < 1 Then MsgBox "開始点は1以上で指定してください。", vbExclamation: Exit Sub
-        If Not IsNumeric(txtMarkerLatestSize.Text) Or Not IsNumeric(txtMarkerPreviousSize.Text) Or Not IsNumeric(txtMarkerOlderSize.Text) Then
-            MsgBox "マーカーサイズは整数で指定してください。", vbExclamation: Exit Sub
-        End If
-        sLatest = CLng(txtMarkerLatestSize.Text): sPrevious = CLng(txtMarkerPreviousSize.Text): sOlder = CLng(txtMarkerOlderSize.Text)
-        If sLatest < 2 Or sLatest > 72 Or sPrevious < 2 Or sPrevious > 72 Or sOlder < 2 Or sOlder > 72 Then
-            MsgBox "マーカーサイズは2～72で指定してください。", vbExclamation: Exit Sub
+        If chkAdvancedMarkers.Value Then
+            If Not IsNumeric(txtMarkerLatestSize.Text) Or Not IsNumeric(txtMarkerPreviousSize.Text) Or Not IsNumeric(txtMarkerOlderSize.Text) Then
+                MsgBox "マーカーサイズは整数で指定してください。", vbExclamation: Exit Sub
+            End If
+            sLatest = CLng(txtMarkerLatestSize.Text): sPrevious = CLng(txtMarkerPreviousSize.Text): sOlder = CLng(txtMarkerOlderSize.Text)
+            If sLatest < 2 Or sLatest > 72 Or sPrevious < 2 Or sPrevious > 72 Or sOlder < 2 Or sOlder > 72 Then
+                MsgBox "マーカーサイズは2～72で指定してください。", vbExclamation: Exit Sub
+            End If
         End If
     End If
     If MsgBox("選択した系列のデータポイント書式を変更しますか？", vbQuestion + vbYesNo) <> vbYes Then Exit Sub
@@ -671,8 +674,10 @@ Private Sub ApplyAdvancedPointFormatting()
                     If chkAdvancedLabels.Value Then
                         If Not GM_ApplyPointLabelFormatting(ser, startLabel, mSpecialColors(1), mSpecialColors(2), mSpecialColors(3), chkLabelFontSize.Value, labelSize, chkLabelBold.Value) Then ok = False
                     End If
-                    If chkAdvancedMarkers.Value Then
-                        If Not GM_ApplyPointMarkerSizes(ser, startMarker, sLatest, sPrevious, sOlder) Then ok = False
+                    If chkAdvancedMarkers.Value Or chkAdvancedMarkerColors.Value Then
+                        If Not GM_ApplyPointMarkerFormatting(ser, startMarker, chkAdvancedMarkers.Value, _
+                            sLatest, sPrevious, sOlder, chkAdvancedMarkerColors.Value, _
+                            mSpecialColors(1), mSpecialColors(2), mSpecialColors(3)) Then ok = False
                     End If
                 End If
             End If
@@ -1122,6 +1127,9 @@ Private Property Get txtLabelFontSize() As MSForms.TextBox
 End Property
 Private Property Get chkAdvancedMarkers() As MSForms.CheckBox
     Set chkAdvancedMarkers = mSettingsFrame.Controls("chkAdvancedMarkers")
+End Property
+Private Property Get chkAdvancedMarkerColors() As MSForms.CheckBox
+    Set chkAdvancedMarkerColors = mSettingsFrame.Controls("chkAdvancedMarkerColors")
 End Property
 Private Property Get txtMarkerStartPoint() As MSForms.TextBox
     Set txtMarkerStartPoint = mSettingsFrame.Controls("txtMarkerStartPoint")
