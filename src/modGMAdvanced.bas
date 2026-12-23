@@ -1,0 +1,187 @@
+Attribute VB_Name = "modGMAdvanced"
+Option Explicit
+
+Private Const GM_ARROW_PREFIX As String = "GM_ScatterArrow_"
+
+Public Function GM_ApplyPointLabelFormatting(ByVal ser As Series, ByVal startPoint As Long, _
+    ByVal latestColor As Long, ByVal previousColor As Long, ByVal olderColor As Long, _
+    ByVal applySize As Boolean, ByVal fontSize As Long, ByVal applyBold As Boolean) As Boolean
+    Dim i As Long, n As Long, pt As Point
+    On Error GoTo Failed
+    n = ser.Points.Count
+    If startPoint > n Then GoTo Failed
+    For i = startPoint To n
+        Set pt = ser.Points(i)
+        If pt.HasDataLabel Then
+            With pt.DataLabel.Font
+                If i = n Then
+                    .Color = latestColor
+                ElseIf i = n - 1 Then
+                    .Color = previousColor
+                Else
+                    .Color = olderColor
+                End If
+                If applySize Then .Size = fontSize
+                If applyBold Then .Bold = True
+            End With
+        End If
+    Next i
+    GM_ApplyPointLabelFormatting = True
+    Exit Function
+Failed:
+    GM_ApplyPointLabelFormatting = False
+End Function
+
+Public Function GM_ApplyPointMarkerSizes(ByVal ser As Series, ByVal startPoint As Long, _
+    ByVal latestSize As Long, ByVal previousSize As Long, ByVal olderSize As Long) As Boolean
+    Dim i As Long, n As Long, pt As Point
+    On Error GoTo Failed
+    n = ser.Points.Count
+    If startPoint > n Then GoTo Failed
+    For i = startPoint To n
+        Set pt = ser.Points(i)
+        If i = n Then
+            pt.MarkerSize = latestSize
+        ElseIf i = n - 1 Then
+            pt.MarkerSize = previousSize
+        Else
+            pt.MarkerSize = olderSize
+        End If
+    Next i
+    GM_ApplyPointMarkerSizes = True
+    Exit Function
+Failed:
+    GM_ApplyPointMarkerSizes = False
+End Function
+
+Public Function GM_CreateScatterSequenceArrows(ByVal co As ChartObject, ByVal ser1 As Series, _
+    ByVal ser2 As Series, ByVal startPoint As Long, ByVal latestColor As Long, _
+    ByVal previousColor As Long, ByVal olderColor As Long, ByVal lineWeight As Double, _
+    ByVal lineStyle As String) As Long
+    Dim chartObj As Chart, axX As Axis, axY As Axis, axisGroup As XlAxisGroup
+    Dim x1 As Variant, y1 As Variant, x2 As Variant, y2 As Variant
+    Dim px() As Double, py() As Double, count As Long, maxCount As Long
+    Dim i As Long, ok As Boolean, xVal As Double, yVal As Double
+    Dim xMin As Double, xMax As Double, yMin As Double, yMax As Double
+    Dim leftPos As Double, topPos As Double, plotW As Double, plotH As Double
+    Dim shp As Shape, seg As Long, colorValue As Long
+    On Error GoTo Failed
+    Set chartObj = co.Chart
+    axisGroup = ser1.AxisGroup
+    Set axX = chartObj.Axes(xlCategory, axisGroup)
+    Set axY = chartObj.Axes(xlValue, axisGroup)
+    xMin = axX.MinimumScale: xMax = axX.MaximumScale
+    yMin = axY.MinimumScale: yMax = axY.MaximumScale
+    If xMax = xMin Or yMax = yMin Then GoTo Failed
+    leftPos = chartObj.PlotArea.InsideLeft
+    topPos = chartObj.PlotArea.InsideTop
+    plotW = chartObj.PlotArea.InsideWidth
+    plotH = chartObj.PlotArea.InsideHeight
+    If plotW <= 0 Or plotH <= 0 Then GoTo Failed
+
+    x1 = ser1.XValues: y1 = ser1.Values
+    x2 = ser2.XValues: y2 = ser2.Values
+    maxCount = ser1.Points.Count
+    If ser2.Points.Count > maxCount Then maxCount = ser2.Points.Count
+    ReDim px(1 To maxCount * 2)
+    ReDim py(1 To maxCount * 2)
+
+    For i = startPoint To maxCount
+        If i <= ser1.Points.Count Then
+            If GM_ReadXY(x1, y1, i, xVal, yVal) Then
+                count = count + 1
+                GM_MapXY xVal, yVal, xMin, xMax, yMin, yMax, leftPos, topPos, plotW, plotH, axX.ReversePlotOrder, axY.ReversePlotOrder, px(count), py(count)
+            End If
+        End If
+        If i <= ser2.Points.Count Then
+            If GM_ReadXY(x2, y2, i, xVal, yVal) Then
+                count = count + 1
+                GM_MapXY xVal, yVal, xMin, xMax, yMin, yMax, leftPos, topPos, plotW, plotH, px(count), py(count)
+            End If
+        End If
+    Next i
+    If count < 2 Then GoTo Failed
+
+    GM_DeleteScatterSequenceArrows co
+    For seg = 1 To count - 1
+        If seg = count - 1 Then
+            colorValue = latestColor
+        ElseIf seg = count - 2 Then
+            colorValue = previousColor
+        Else
+            colorValue = olderColor
+        End If
+        Set shp = chartObj.Shapes.AddLine(CSng(px(seg)), CSng(py(seg)), CSng(px(seg + 1)), CSng(py(seg + 1)))
+        shp.Name = GM_ARROW_PREFIX & Format$(seg, "0000")
+        With shp.Line
+            .ForeColor.RGB = colorValue
+            .Weight = lineWeight
+            .DashStyle = GM_GetDashStyle(lineStyle)
+            .EndArrowheadStyle = msoArrowheadTriangle
+        End With
+    Next seg
+    GM_CreateScatterSequenceArrows = count - 1
+    Exit Function
+Failed:
+    GM_CreateScatterSequenceArrows = 0
+End Function
+
+Public Function GM_DeleteScatterSequenceArrows(ByVal co As ChartObject) As Long
+    Dim i As Long, shp As Shape
+    On Error Resume Next
+    For i = co.Chart.Shapes.Count To 1 Step -1
+        Set shp = co.Chart.Shapes(i)
+        If Left$(shp.Name, Len(GM_ARROW_PREFIX)) = GM_ARROW_PREFIX Then
+            shp.Delete
+            GM_DeleteScatterSequenceArrows = GM_DeleteScatterSequenceArrows + 1
+        End If
+    Next i
+    On Error GoTo 0
+End Function
+
+Private Function GM_ReadXY(ByVal xValues As Variant, ByVal yValues As Variant, ByVal pointIndex As Long, _
+    ByRef xOut As Double, ByRef yOut As Double) As Boolean
+    Dim vx As Variant, vy As Variant
+    On Error GoTo Failed
+    vx = GM_ArrayItem(xValues, pointIndex)
+    vy = GM_ArrayItem(yValues, pointIndex)
+    If IsError(vx) Or IsError(vy) Then GoTo Failed
+    If Not IsNumeric(vx) Or Not IsNumeric(vy) Then GoTo Failed
+    xOut = CDbl(vx): yOut = CDbl(vy)
+    GM_ReadXY = True
+    Exit Function
+Failed:
+    GM_ReadXY = False
+End Function
+
+Private Function GM_ArrayItem(ByVal values As Variant, ByVal pointIndex As Long) As Variant
+    If IsArray(values) Then
+        GM_ArrayItem = values(LBound(values) + pointIndex - 1)
+    Else
+        If pointIndex <> 1 Then Err.Raise 9
+        GM_ArrayItem = values
+    End If
+End Function
+
+Private Sub GM_MapXY(ByVal xVal As Double, ByVal yVal As Double, _
+    ByVal xMin As Double, ByVal xMax As Double, ByVal yMin As Double, ByVal yMax As Double, _
+    ByVal leftPos As Double, ByVal topPos As Double, ByVal plotW As Double, ByVal plotH As Double, _
+    ByVal reverseX As Boolean, ByVal reverseY As Boolean, ByRef px As Double, ByRef py As Double)
+    Dim fx As Double, fy As Double
+    fx = (xVal - xMin) / (xMax - xMin)
+    fy = (yVal - yMin) / (yMax - yMin)
+    If reverseX Then fx = 1# - fx
+    If reverseY Then fy = 1# - fy
+    px = leftPos + fx * plotW
+    py = topPos + plotH - fy * plotH
+End Sub
+
+Private Function GM_GetDashStyle(ByVal styleName As String) As MsoLineDashStyle
+    Select Case styleName
+        Case "点線": GM_GetDashStyle = msoLineSquareDot
+        Case "破線": GM_GetDashStyle = msoLineDash
+        Case "一点鎖線": GM_GetDashStyle = msoLineDashDot
+        Case "二点鎖線": GM_GetDashStyle = msoLineDashDotDot
+        Case Else: GM_GetDashStyle = msoLineSolid
+    End Select
+End Function
