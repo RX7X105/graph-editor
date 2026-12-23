@@ -58,7 +58,7 @@ End Function
 Public Function GM_CreateScatterSequenceArrows(ByVal co As ChartObject, ByVal ser1 As Series, _
     ByVal ser2 As Series, ByVal startPoint As Long, ByVal latestColor As Long, _
     ByVal previousColor As Long, ByVal olderColor As Long, ByVal lineWeight As Double, _
-    ByVal lineStyle As String) As Long
+    ByVal lineStyle As String, ByVal endArrowStyle As String) As Long
 
     Dim chartObj As Chart, axX As Axis, axY As Axis, axisGroup As XlAxisGroup
     Dim x1 As Variant, y1 As Variant, x2 As Variant, y2 As Variant
@@ -68,7 +68,7 @@ Public Function GM_CreateScatterSequenceArrows(ByVal co As ChartObject, ByVal se
     Dim xMin As Double, xMax As Double, yMin As Double, yMax As Double
     Dim leftPos As Double, topPos As Double, plotW As Double, plotH As Double
     Dim shp As Shape, seg As Long, colorValue As Long, pairNo As Long
-    Dim dashValue As MsoLineDashStyle
+    Dim dashValue As MsoLineDashStyle, arrowValue As MsoArrowheadStyle
 
     On Error GoTo Failed
     If co Is Nothing Then GoTo Failed
@@ -125,6 +125,7 @@ Public Function GM_CreateScatterSequenceArrows(ByVal co As ChartObject, ByVal se
     If count < 2 Then GoTo Failed
 
     dashValue = GM_GetDashStyle(lineStyle)
+    arrowValue = GM_GetArrowStyle(endArrowStyle)
 
     ' Graph Editorが作成した既存矢印だけを作り直す。
     GM_DeleteScatterSequenceArrows co
@@ -151,9 +152,10 @@ Public Function GM_CreateScatterSequenceArrows(ByVal co As ChartObject, ByVal se
             .ForeColor.RGB = colorValue
             .Weight = lineWeight
             .BeginArrowheadStyle = msoArrowheadNone
-            .EndArrowheadStyle = msoArrowheadTriangle
-            .DashStyle = dashValue
+            .EndArrowheadStyle = arrowValue
         End With
+        ' 矢印形状の設定後に線種を適用。Office側の再設定で実線に戻るのを避けるため最後に指定する。
+        shp.Line.DashStyle = dashValue
     Next seg
 
     GM_CreateScatterSequenceArrows = count - 1
@@ -249,10 +251,20 @@ End Sub
 
 Private Function GM_GetDashStyle(ByVal styleName As String) As MsoLineDashStyle
     Select Case styleName
-        Case "点線": GM_GetDashStyle = msoLineSquareDot
+        Case "点線": GM_GetDashStyle = msoLineRoundDot
         Case "破線": GM_GetDashStyle = msoLineDash
         Case "一点鎖線": GM_GetDashStyle = msoLineDashDot
         Case "二点鎖線": GM_GetDashStyle = msoLineDashDotDot
         Case Else: GM_GetDashStyle = msoLineSolid
+    End Select
+End Function
+
+Private Function GM_GetArrowStyle(ByVal styleName As String) As MsoArrowheadStyle
+    Select Case styleName
+        Case "三角": GM_GetArrowStyle = msoArrowheadTriangle
+        Case "オープン": GM_GetArrowStyle = msoArrowheadOpen
+        Case "ひし形": GM_GetArrowStyle = msoArrowheadDiamond
+        Case "丸": GM_GetArrowStyle = msoArrowheadOval
+        Case Else: GM_GetArrowStyle = msoArrowheadNone
     End Select
 End Function
