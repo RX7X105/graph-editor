@@ -57,8 +57,12 @@ Private WithEvents mSpecialTargetCombo As MSForms.ComboBox
 Private Sub UserForm_Initialize()
     Me.Caption = "Graph Editor - グラフ編集"
     Me.Width = 850
-    Me.Height = 860
-    Me.ScrollBars = fmScrollBarsNone
+    ' 画面内に収まる高さで起動し、下部の操作項目はフォーム内スクロールで表示する
+    Me.Height = 650
+    Me.ScrollBars = fmScrollBarsVertical
+    Me.ScrollHeight = 850
+    Me.ScrollWidth = 850
+    Me.ScrollTop = 0
     Me.StartUpPosition = 1
     mColor = RGB(68, 114, 196)
     mColorMode = "固定色"
