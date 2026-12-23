@@ -31,9 +31,13 @@ Excel 2016向けの汎用グラフ編集ツール。複数のグラフ・系列�
 4. Alt+F11 →「挿入」→「クラスモジュール」。プロパティの (Name) を cGMButton にし、src/cGMButton_code.txt の内容を貼り付けます。
 5. src/modGraphManager.bas をVBEの「ファイル」→「ファイルのインポート」からインポートします。
 6. 同じ手順で src/modGMAdvanced.bas もインポートします（ポイント書式・散布図矢印の追加機能）。
-7. 「デバッグ」→「VBAProject のコンパイル」を実行し、Alt+F8から「グラフ編集ツールを起動」を実行します。
+7. 「デバッグ」→「VBAProject のコンパイル」を実行し、Alt+F8から **GraphEditor_Launch** を実行します。
 
 ※ frmGraphManager.frm はインポートしません。必ずコピーしたブックで動作確認してください。
+
+### VBAモジュールの文字コードについて
+
+src/modGraphManager.bas はVBEでのインポート時に日本語が文字化けしないよう、ASCII文字のみで構成しています。起動マクロ名は `GraphEditor_Launch` です。フォームが使用する `GM_ChartCaption` と `GM_GetChartObject` も同じ標準モジュールに含まれます。
 
 ## 制限・確認事項
 
