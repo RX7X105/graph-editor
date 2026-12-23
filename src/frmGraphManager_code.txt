@@ -96,8 +96,10 @@ Private Sub UpdateSettingsViewport()
     mSettingsFrame.Height = Me.InsideHeight - mSettingsFrame.Top - 12
     If mSettingsFrame.Height < 120 Then mSettingsFrame.Height = 120
 
-    ' 中身の配置幅は従来どおり固定し、狭い場合は表示領域内で横方向にはみ出す。
-    ' 縦スクロールバーは常にフレーム右端（画面内）に表示する。
+    ' 中身の配置幅は従来どおり固定し、狭い場合は横スクロールで右側を表示する。
+    ' 縦スクロールバーは常に表示し、横スクロールバーは必要な幅のときだけ表示する。
+    mSettingsFrame.ScrollBars = fmScrollBarsBoth
+    mSettingsFrame.KeepScrollBarsVisible = fmScrollBarsVertical
     mSettingsFrame.ScrollHeight = 660
     mSettingsFrame.ScrollWidth = 823
     On Error GoTo 0
@@ -155,8 +157,9 @@ Private Sub BuildInterface()
     With mSettingsFrame
         .Caption = vbNullString
         .Left = 12: .Top = 145: .Width = 823: .Height = 515
-        .ScrollBars = fmScrollBarsVertical
+        .ScrollBars = fmScrollBarsBoth
         .ScrollHeight = 660: .ScrollWidth = 823
+        ' 縦スクロールバーは常時表示、横スクロールバーは必要時のみ表示
         .KeepScrollBarsVisible = fmScrollBarsVertical
     End With
     AddLabel "lblFillGroup", "■ 塗りつぶし・枠線", 12, 145, 265, 18
