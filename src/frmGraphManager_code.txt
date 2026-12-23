@@ -205,6 +205,7 @@ Private Sub BuildInterface()
     AddActionButton "cmdCreateScatterArrows", "選択した2系列を矢印で接続", 345, 635, 190
     AddActionButton "cmdDeleteScatterArrows", "作成した矢印を削除", 545, 635, 155
     AddLabel "lblAdvancedNote", "矢印は同じ散布図内の2系列を対象。最新・1つ前・それ以前の色を接続順に適用します。", 18, 676, 810, 32
+    AddActionButton "cmdApplyAdvanced", "データラベル・マーカーに適用", 18, 712, 205
 
     AddActionButton "cmdRefresh", "一覧更新", 12, 770, 85
     AddActionButton "cmdLoadSeries", "系列一覧を更新", 103, 770, 120
@@ -399,7 +400,7 @@ Private Sub PickCellColor()
         UpdateColorPreview
         lblStatus.Caption = "セル範囲 " & picked.Address(External:=True) & " から " & mRangeColorCount & " 色を取得しました。系列一覧の順に割り当てます。"
     Else
-        mColor = picked.Cells(1, 1).Interior.Color
+        SetSelectedPaletteColor picked.Cells(1, 1).Interior.Color
         mUseRangeColors = False
         cmbColorMode.ListIndex = 1
         UpdateColorPreview
