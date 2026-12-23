@@ -54,6 +54,7 @@ Private mUseRangeColors As Boolean
 Private mSpecialColors(1 To 3) As Long
 Private mSpecialColorTarget As Long
 Private WithEvents mSpecialTargetCombo As MSForms.ComboBox
+Private WithEvents mChartList As MSForms.ListBox
 
 Private Sub UserForm_Initialize()
     Me.Caption = "Graph Editor - グラフ編集"
@@ -98,7 +99,7 @@ Private Sub UpdateSettingsViewport()
     On Error GoTo 0
 End Sub
 
-Private Sub lstCharts_Click()
+Private Sub mChartList_Click()
     ' グラフの選択状態が変わったら系列一覧を自動更新する
     LoadSeriesForSelectedCharts
 End Sub
@@ -138,6 +139,7 @@ Private Sub BuildInterface()
     Set c = Me.Controls.Add("Forms.ListBox.1", "lstCharts")
     c.Left = 12: c.Top = 29: c.Width = 405: c.Height = 105
     c.MultiSelect = fmMultiSelectMulti: c.ColumnCount = 3: c.ColumnWidths = "285 pt;0 pt;0 pt"
+    Set mChartList = c
 
     Set c = Me.Controls.Add("Forms.Label.1", "lblSeries")
     c.Caption = "対象系列（複数選択可）": c.Left = 430: c.Top = 8: c.Width = 405: c.Height = 18
