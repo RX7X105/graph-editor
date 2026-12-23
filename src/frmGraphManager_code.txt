@@ -243,8 +243,10 @@ Private Sub BuildInterface()
     AddText "txtArrowWeight", "0.5", 145, 609, 42
     AddLabel "lblArrowLineStyle", "線種", 198, 613, 30, 18
     AddCombo "cmbAdvancedArrowStyle", 232, 609, 100, Array("破線", "実線", "点線", "一点鎖線", "二点鎖線")
-    AddActionButton "cmdCreateScatterArrows", "選択した2系列を矢印で接続", 345, 606, 190
-    AddActionButton "cmdDeleteScatterArrows", "作成した矢印を削除", 545, 606, 155
+    AddLabel "lblAdvancedArrowEnd", "終点", 338, 613, 34, 18
+    AddCombo "cmbAdvancedArrowEnd", 375, 609, 82, Array("なし", "三角", "オープン", "ひし形", "丸")
+    AddActionButton "cmdCreateScatterArrows", "選択した2系列を矢印で接続", 465, 606, 185
+    AddActionButton "cmdDeleteScatterArrows", "作成した矢印を削除", 660, 606, 155
     AddLabel "lblAdvancedNote", "矢印は同じ散布図内の2系列を対象。最新・1つ前・それ以前の色を接続順に適用します。", 18, 640, 810, 32
     AddActionButton "cmdApplyAdvanced", "データラベル・マーカーに適用", 18, 675, 205
 
@@ -716,7 +718,7 @@ Private Sub CreateSelectedScatterArrows()
     If ser1.AxisGroup <> ser2.AxisGroup Then MsgBox "2系列は同じ軸グループにしてください。", vbExclamation: Exit Sub
     If MsgBox("選択した2系列を指定順で矢印接続しますか？既存のGraph Editor矢印は作り直します。", vbQuestion + vbYesNo) <> vbYes Then Exit Sub
     On Error GoTo EH
-    made = GM_CreateScatterSequenceArrows(co, ser1, ser2, startPoint, mSpecialColors(1), mSpecialColors(2), mSpecialColors(3), weight, CStr(cmbAdvancedArrowStyle.Value))
+    made = GM_CreateScatterSequenceArrows(co, ser1, ser2, startPoint, mSpecialColors(1), mSpecialColors(2), mSpecialColors(3), weight, CStr(cmbAdvancedArrowStyle.Value), CStr(cmbAdvancedArrowEnd.Value))
     If made = 0 Then
         MsgBox "有効な接続点が不足しているか、軸設定を取得できませんでした。矢印は作成されていません。", vbExclamation
         Exit Sub
@@ -1135,6 +1137,9 @@ Private Property Get txtArrowWeight() As MSForms.TextBox
 End Property
 Private Property Get cmbAdvancedArrowStyle() As MSForms.ComboBox
     Set cmbAdvancedArrowStyle = mSettingsFrame.Controls("cmbAdvancedArrowStyle")
+End Property
+Private Property Get cmbAdvancedArrowEnd() As MSForms.ComboBox
+    Set cmbAdvancedArrowEnd = mSettingsFrame.Controls("cmbAdvancedArrowEnd")
 End Property
 
 Private Property Get txtBorderTransparency() As MSForms.TextBox
