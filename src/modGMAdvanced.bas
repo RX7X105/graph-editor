@@ -96,7 +96,7 @@ Public Function GM_CreateScatterSequenceArrows(ByVal co As ChartObject, ByVal se
         If i <= ser2.Points.Count Then
             If GM_ReadXY(x2, y2, i, xVal, yVal) Then
                 count = count + 1
-                GM_MapXY xVal, yVal, xMin, xMax, yMin, yMax, leftPos, topPos, plotW, plotH, px(count), py(count)
+                GM_MapXY xVal, yVal, xMin, xMax, yMin, yMax, leftPos, topPos, plotW, plotH, axX.ReversePlotOrder, axY.ReversePlotOrder, px(count), py(count)
             End If
         End If
     Next i
