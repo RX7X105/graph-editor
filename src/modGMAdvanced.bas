@@ -59,22 +59,33 @@ Public Function GM_CreateScatterSequenceArrows(ByVal co As ChartObject, ByVal se
     ByVal ser2 As Series, ByVal startPoint As Long, ByVal latestColor As Long, _
     ByVal previousColor As Long, ByVal olderColor As Long, ByVal lineWeight As Double, _
     ByVal lineStyle As String) As Long
+
     Dim chartObj As Chart, axX As Axis, axY As Axis, axisGroup As XlAxisGroup
     Dim x1 As Variant, y1 As Variant, x2 As Variant, y2 As Variant
-    Dim px() As Double, py() As Double, count As Long, maxCount As Long
-    Dim i As Long, ok As Boolean, xVal As Double, yVal As Double
+    Dim px() As Double, py() As Double, pointPairNo() As Long
+    Dim count As Long, maxCount As Long
+    Dim i As Long, xVal As Double, yVal As Double
     Dim xMin As Double, xMax As Double, yMin As Double, yMax As Double
     Dim leftPos As Double, topPos As Double, plotW As Double, plotH As Double
-    Dim shp As Shape, seg As Long, colorValue As Long
+    Dim shp As Shape, seg As Long, colorValue As Long, pairNo As Long
+    Dim dashValue As MsoLineDashStyle
+
     On Error GoTo Failed
+    If co Is Nothing Then GoTo Failed
+    If startPoint < 1 Then GoTo Failed
+
     Set chartObj = co.Chart
     axisGroup = ser1.AxisGroup
+    If ser2.AxisGroup <> axisGroup Then GoTo Failed
+
     Set axX = chartObj.Axes(xlCategory, axisGroup)
     Set axY = chartObj.Axes(xlValue, axisGroup)
-    If axX.ScaleType <> xlScaleLinear Or axY.ScaleType <> xlScaleLinear Then GoTo Failed
+    If axX.ScaleType = xlLogarithmic Or axY.ScaleType = xlLogarithmic Then GoTo Failed
+
     xMin = axX.MinimumScale: xMax = axX.MaximumScale
     yMin = axY.MinimumScale: yMax = axY.MaximumScale
     If xMax = xMin Or yMax = yMin Then GoTo Failed
+
     leftPos = chartObj.PlotArea.InsideLeft
     topPos = chartObj.PlotArea.InsideTop
     plotW = chartObj.PlotArea.InsideWidth
@@ -85,46 +96,69 @@ Public Function GM_CreateScatterSequenceArrows(ByVal co As ChartObject, ByVal se
     x2 = ser2.XValues: y2 = ser2.Values
     maxCount = ser1.Points.Count
     If ser2.Points.Count > maxCount Then maxCount = ser2.Points.Count
+    If startPoint > maxCount Then GoTo Failed
+
     ReDim px(1 To maxCount * 2)
     ReDim py(1 To maxCount * 2)
+    ReDim pointPairNo(1 To maxCount * 2)
 
+    ' 元マクロと同じく、A(i) → B(i) → A(i+1) → B(i+1) の順に有効点を並べる。
+    ' 欠損点は飛ばすが、各点が属するペア番号は保持する。
     For i = startPoint To maxCount
         If i <= ser1.Points.Count Then
             If GM_ReadXY(x1, y1, i, xVal, yVal) Then
                 count = count + 1
                 GM_MapXY xVal, yVal, xMin, xMax, yMin, yMax, leftPos, topPos, plotW, plotH, axX.ReversePlotOrder, axY.ReversePlotOrder, px(count), py(count)
+                pointPairNo(count) = i
             End If
         End If
+
         If i <= ser2.Points.Count Then
             If GM_ReadXY(x2, y2, i, xVal, yVal) Then
                 count = count + 1
                 GM_MapXY xVal, yVal, xMin, xMax, yMin, yMax, leftPos, topPos, plotW, plotH, axX.ReversePlotOrder, axY.ReversePlotOrder, px(count), py(count)
+                pointPairNo(count) = i
             End If
         End If
     Next i
+
     If count < 2 Then GoTo Failed
 
+    dashValue = GM_GetDashStyle(lineStyle)
+
+    ' Graph Editorが作成した既存矢印だけを作り直す。
     GM_DeleteScatterSequenceArrows co
+
     For seg = 1 To count - 1
-        If seg = count - 1 Then
+        ' 元マクロの pairNo 判定を再現。
+        ' 最新ペアの2本を最新色、その1つ前のペアの2本を前回色にする。
+        pairNo = pointPairNo(seg + 1)
+        If pairNo = maxCount Then
             colorValue = latestColor
-        ElseIf seg = count - 2 Then
+        ElseIf pairNo = maxCount - 1 Then
             colorValue = previousColor
         Else
             colorValue = olderColor
         End If
+
         Set shp = chartObj.Shapes.AddLine(CSng(px(seg)), CSng(py(seg)), CSng(px(seg + 1)), CSng(py(seg + 1)))
         shp.Name = GM_ARROW_PREFIX & Format$(seg, "0000")
         shp.AlternativeText = "GraphEditorScatterSequenceArrow"
+
+        ' 矢印先端などの設定後にDashStyleを設定し、選択した線種を確実に反映させる。
         With shp.Line
+            .Visible = msoTrue
             .ForeColor.RGB = colorValue
             .Weight = lineWeight
-            .DashStyle = GM_GetDashStyle(lineStyle)
+            .BeginArrowheadStyle = msoArrowheadNone
             .EndArrowheadStyle = msoArrowheadTriangle
+            .DashStyle = dashValue
         End With
     Next seg
+
     GM_CreateScatterSequenceArrows = count - 1
     Exit Function
+
 Failed:
     GM_CreateScatterSequenceArrows = 0
 End Function
@@ -167,12 +201,37 @@ Failed:
 End Function
 
 Private Function GM_ArrayItem(ByVal values As Variant, ByVal pointIndex As Long) As Variant
-    If IsArray(values) Then
-        GM_ArrayItem = values(LBound(values) + pointIndex - 1)
+    Dim firstDim As Long, secondDim As Long
+    On Error GoTo Failed
+
+    If IsObject(values) Then
+        ' Series.XValues / Values がRangeオブジェクトとして返る場合にも対応。
+        GM_ArrayItem = values.Cells(pointIndex).Value
+    ElseIf IsArray(values) Then
+        firstDim = LBound(values, 1)
+        On Error Resume Next
+        Err.Clear
+        secondDim = LBound(values, 2)
+        If Err.Number = 0 Then
+            On Error GoTo Failed
+            ' 2次元配列は、横方向の1行配列・縦方向の1列配列の両方に対応。
+            If UBound(values, 1) - firstDim + 1 >= pointIndex Then
+                GM_ArrayItem = values(firstDim + pointIndex - 1, secondDim)
+            Else
+                GM_ArrayItem = values(firstDim, secondDim + pointIndex - 1)
+            End If
+        Else
+            On Error GoTo Failed
+            GM_ArrayItem = values(firstDim + pointIndex - 1)
+        End If
     Else
         If pointIndex <> 1 Then Err.Raise 9
         GM_ArrayItem = values
     End If
+    Exit Function
+
+Failed:
+    Err.Raise 9
 End Function
 
 Private Sub GM_MapXY(ByVal xVal As Double, ByVal yVal As Double, _
