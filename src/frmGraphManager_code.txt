@@ -43,6 +43,7 @@ End Type
 Private Declare Function ChooseColor Lib "comdlg32.dll" Alias "ChooseColorA" (pChoosecolor As CHOOSECOLOR) As Long
 #End If
 
+Private mTargetWorkbook As Workbook
 Private mButtonHandlers As Collection
 Private mSettingsFrame As MSForms.Frame
 Private mColor As Long
@@ -57,7 +58,13 @@ Private WithEvents mSpecialTargetCombo As MSForms.ComboBox
 Private WithEvents mChartList As MSForms.ListBox
 
 Private Sub UserForm_Initialize()
-    Me.Caption = "Graph Editor - グラフ編集"
+    Set mTargetWorkbook = GM_TargetWorkbook
+    If mTargetWorkbook Is Nothing Then
+        MsgBox "編集対象のブックを取得できませんでした。", vbExclamation
+        Exit Sub
+    End If
+    GM_FormIsOpen = True
+    Me.Caption = "Graph Editor - " & mTargetWorkbook.Name
     Me.Width = 850
     ' 画面内に収まる高さで起動し、下部の操作項目はフォーム内スクロールで表示する
     Me.Height = 680
@@ -323,7 +330,7 @@ End Sub
 
 Private Function GetThemeBaseColor(ByVal idx As Long) As Long
     On Error GoTo Fallback
-    GetThemeBaseColor = ThisWorkbook.Theme.ThemeColorScheme(idx).RGB
+    GetThemeBaseColor = mTargetWorkbook.Theme.ThemeColorScheme(idx).RGB
     Exit Function
 Fallback:
     GetThemeBaseColor = GetStandardColor(((idx - 1) Mod 10) + 1)
@@ -456,7 +463,7 @@ End Sub
 Private Sub LoadCharts()
     Dim ws As Worksheet, co As ChartObject, n As Long
     lstCharts.Clear: lstSeries.Clear
-    For Each ws In ThisWorkbook.Worksheets
+    For Each ws In mTargetWorkbook.Worksheets
         For Each co In ws.ChartObjects
             lstCharts.AddItem GM_ChartCaption(ws, co)
             n = lstCharts.ListCount - 1
@@ -473,7 +480,7 @@ Private Sub LoadSeriesForSelectedCharts()
     For i = 0 To lstCharts.ListCount - 1
         If lstCharts.Selected(i) Then
             wsName = CStr(lstCharts.List(i, 1)): coName = CStr(lstCharts.List(i, 2))
-            Set co = GM_GetChartObject(wsName, coName)
+            Set co = GM_GetChartObject(mTargetWorkbook, wsName, coName)
             If Not co Is Nothing Then
                 For j = 1 To co.Chart.SeriesCollection.Count
                     Set ser = co.Chart.SeriesCollection(j)
@@ -559,7 +566,7 @@ Private Sub ApplyChanges()
             colorIndex = colorIndex + 1
             wsName = CStr(lstSeries.List(i, 1)): coName = CStr(lstSeries.List(i, 2))
             seriesIndex = CLng(lstSeries.List(i, 3))
-            Set co = GM_GetChartObject(wsName, coName)
+            Set co = GM_GetChartObject(mTargetWorkbook, wsName, coName)
             ok = Not co Is Nothing: didApply = False
             If ok Then
                 If seriesIndex > co.Chart.SeriesCollection.Count Then
@@ -655,7 +662,7 @@ Private Sub ApplyAdvancedPointFormatting()
         If lstSeries.Selected(i) Then
             wsName = CStr(lstSeries.List(i, 1)): coName = CStr(lstSeries.List(i, 2))
             seriesIndex = CLng(lstSeries.List(i, 3))
-            Set co = GM_GetChartObject(wsName, coName)
+            Set co = GM_GetChartObject(mTargetWorkbook, wsName, coName)
             ok = False
             If Not co Is Nothing Then
                 If seriesIndex <= co.Chart.SeriesCollection.Count Then
@@ -704,7 +711,7 @@ Private Sub CreateSelectedScatterArrows()
         MsgBox "同じグラフ内の2系列を選択してください。", vbExclamation: Exit Sub
     End If
     wsName = CStr(lstSeries.List(firstRow, 1)): coName = CStr(lstSeries.List(firstRow, 2))
-    Set co = GM_GetChartObject(wsName, coName)
+    Set co = GM_GetChartObject(mTargetWorkbook, wsName, coName)
     If co Is Nothing Then Exit Sub
     Set ser1 = co.Chart.SeriesCollection(CLng(lstSeries.List(firstRow, 3)))
     Set ser2 = co.Chart.SeriesCollection(CLng(lstSeries.List(secondRow, 3)))
@@ -743,7 +750,7 @@ Private Sub DeleteSelectedScatterArrows()
         For i = 0 To lstCharts.ListCount - 1
             If lstCharts.Selected(i) Then
                 wsName = CStr(lstCharts.List(i, 1)): coName = CStr(lstCharts.List(i, 2))
-                Set co = GM_GetChartObject(wsName, coName)
+                Set co = GM_GetChartObject(mTargetWorkbook, wsName, coName)
                 If Not co Is Nothing Then deleted = deleted + GM_DeleteScatterSequenceArrows(co)
             End If
         Next i
@@ -757,7 +764,7 @@ Private Sub DeleteSelectedScatterArrows()
         For i = 0 To lstSeries.ListCount - 1
             If lstSeries.Selected(i) Then
                 wsName = CStr(lstSeries.List(i, 1)): coName = CStr(lstSeries.List(i, 2))
-                Set co = GM_GetChartObject(wsName, coName)
+                Set co = GM_GetChartObject(mTargetWorkbook, wsName, coName)
                 If Not co Is Nothing Then deleted = deleted + GM_DeleteScatterSequenceArrows(co)
             End If
         Next i
@@ -951,7 +958,7 @@ Private Function TryGetHeaderColor(ByVal ser As Series, ByRef colorValue As Long
         sheetPart = Mid$(sheetPart, 2, Len(sheetPart) - 2)
         sheetPart = Replace(sheetPart, "''", "'")
     End If
-    Set ws = ThisWorkbook.Worksheets(sheetPart)
+    Set ws = mTargetWorkbook.Worksheets(sheetPart)
     Set r = ws.Range(addressPart)
     colorValue = r.Cells(1, 1).Interior.Color
     TryGetHeaderColor = True
@@ -1135,3 +1142,9 @@ End Property
 Private Property Get txtBorderTransparency() As MSForms.TextBox
     Set txtBorderTransparency = mSettingsFrame.Controls("txtBorderTransparency")
 End Property
+
+
+Private Sub UserForm_Terminate()
+    GM_FormIsOpen = False
+    Set mTargetWorkbook = Nothing
+End Sub
