@@ -239,14 +239,9 @@ Private Sub BuildInterface()
     AddLabel "lblArrowGroup", "散布図の系列間矢印", 18, 585, 180, 18
     AddLabel "lblArrowStartPoint", "開始点", 18, 613, 42, 18
     AddText "txtArrowStartPoint", "1", 62, 609, 38
-    AddLabel "lblArrowWeight", "太さ", 112, 613, 30, 18
-    AddText "txtArrowWeight", "0.5", 145, 609, 42
-    AddLabel "lblArrowLineStyle", "線種", 198, 613, 30, 18
-    AddCombo "cmbAdvancedArrowStyle", 232, 609, 100, Array("破線", "実線", "点線", "一点鎖線", "二点鎖線")
-    AddLabel "lblAdvancedArrowEnd", "終点", 338, 613, 34, 18
-    AddCombo "cmbAdvancedArrowEnd", 375, 609, 82, Array("なし", "三角", "オープン", "ひし形", "丸")
-    AddActionButton "cmdCreateScatterArrows", "選択した2系列を矢印で接続", 465, 606, 185
-    AddActionButton "cmdDeleteScatterArrows", "作成した矢印を削除", 660, 606, 155
+    AddLabel "lblArrowStyleFixed", "元マクロ設定：0.5 pt・破線・終点三角", 112, 613, 250, 18
+    AddActionButton "cmdCreateScatterArrows", "選択した2系列を矢印で接続", 375, 606, 205
+    AddActionButton "cmdDeleteScatterArrows", "作成した矢印を削除", 590, 606, 190
     AddLabel "lblAdvancedNote", "矢印は同じ散布図内の2系列を対象。最新・1つ前・それ以前の色を接続順に適用します。", 18, 640, 810, 32
     AddActionButton "cmdApplyAdvanced", "データラベル・マーカーに適用", 18, 675, 205
 
@@ -683,7 +678,7 @@ Private Sub CreateSelectedScatterArrows()
     Dim selectedCount As Long, i As Long, firstRow As Long, secondRow As Long
     Dim wsName As String, coName As String, idx As Long, startPoint As Long
     Dim co As ChartObject, ser1 As Series, ser2 As Series
-    Dim weight As Double, made As Long
+    Dim made As Long
     For i = 0 To lstSeries.ListCount - 1
         If lstSeries.Selected(i) Then
             selectedCount = selectedCount + 1
@@ -698,9 +693,6 @@ Private Sub CreateSelectedScatterArrows()
     If Not IsNumeric(txtArrowStartPoint.Text) Then MsgBox "開始点を整数で指定してください。", vbExclamation: Exit Sub
     startPoint = CLng(txtArrowStartPoint.Text)
     If startPoint < 1 Then MsgBox "開始点は1以上で指定してください。", vbExclamation: Exit Sub
-    If Not IsNumeric(txtArrowWeight.Text) Then MsgBox "矢印の太さを数値で指定してください。", vbExclamation: Exit Sub
-    weight = CDbl(txtArrowWeight.Text)
-    If weight <= 0 Or weight > 10 Then MsgBox "矢印の太さは0より大きく10以下で指定してください。", vbExclamation: Exit Sub
     If CStr(lstSeries.List(firstRow, 1)) <> CStr(lstSeries.List(secondRow, 1)) Or CStr(lstSeries.List(firstRow, 2)) <> CStr(lstSeries.List(secondRow, 2)) Then
         MsgBox "同じグラフ内の2系列を選択してください。", vbExclamation: Exit Sub
     End If
@@ -718,7 +710,7 @@ Private Sub CreateSelectedScatterArrows()
     If ser1.AxisGroup <> ser2.AxisGroup Then MsgBox "2系列は同じ軸グループにしてください。", vbExclamation: Exit Sub
     If MsgBox("選択した2系列を指定順で矢印接続しますか？既存のGraph Editor矢印は作り直します。", vbQuestion + vbYesNo) <> vbYes Then Exit Sub
     On Error GoTo EH
-    made = GM_CreateScatterSequenceArrows(co, ser1, ser2, startPoint, mSpecialColors(1), mSpecialColors(2), mSpecialColors(3), weight, CStr(cmbAdvancedArrowStyle.Value), CStr(cmbAdvancedArrowEnd.Value))
+    made = GM_CreateScatterSequenceArrows(co, ser1, ser2, startPoint, mSpecialColors(1), mSpecialColors(2), mSpecialColors(3))
     If made = 0 Then
         MsgBox "有効な接続点が不足しているか、軸設定を取得できませんでした。矢印は作成されていません。", vbExclamation
         Exit Sub
@@ -1131,15 +1123,6 @@ Private Property Get txtMarkerOlderSize() As MSForms.TextBox
 End Property
 Private Property Get txtArrowStartPoint() As MSForms.TextBox
     Set txtArrowStartPoint = mSettingsFrame.Controls("txtArrowStartPoint")
-End Property
-Private Property Get txtArrowWeight() As MSForms.TextBox
-    Set txtArrowWeight = mSettingsFrame.Controls("txtArrowWeight")
-End Property
-Private Property Get cmbAdvancedArrowStyle() As MSForms.ComboBox
-    Set cmbAdvancedArrowStyle = mSettingsFrame.Controls("cmbAdvancedArrowStyle")
-End Property
-Private Property Get cmbAdvancedArrowEnd() As MSForms.ComboBox
-    Set cmbAdvancedArrowEnd = mSettingsFrame.Controls("cmbAdvancedArrowEnd")
 End Property
 
 Private Property Get txtBorderTransparency() As MSForms.TextBox
