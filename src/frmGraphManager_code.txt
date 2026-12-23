@@ -89,11 +89,15 @@ Private Sub UpdateSettingsViewport()
     On Error Resume Next
     If mSettingsFrame Is Nothing Then Exit Sub
 
-    ' 選択リストは固定し、設定フレームだけフォームの内側高さに追従させる
+    ' 設定フレームの表示領域をフォームの内側サイズに追従させる。
+    ' 横幅を縮めても縦スクロールバーがフォーム外へ隠れないようにする。
+    mSettingsFrame.Width = Me.InsideWidth - mSettingsFrame.Left - 12
+    If mSettingsFrame.Width < 180 Then mSettingsFrame.Width = 180
     mSettingsFrame.Height = Me.InsideHeight - mSettingsFrame.Top - 12
     If mSettingsFrame.Height < 120 Then mSettingsFrame.Height = 120
 
-    ' 内容全体の高さは固定。表示領域が縮んだ分だけフレーム内でスクロールする
+    ' 中身の配置幅は従来どおり固定し、狭い場合は表示領域内で横方向にはみ出す。
+    ' 縦スクロールバーは常にフレーム右端（画面内）に表示する。
     mSettingsFrame.ScrollHeight = 660
     mSettingsFrame.ScrollWidth = 823
     On Error GoTo 0
