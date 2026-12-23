@@ -35,7 +35,8 @@ End Function
 
 Public Function GM_ApplyPointMarkerFormatting(ByVal ser As Series, ByVal startPoint As Long, _
     ByVal applySize As Boolean, ByVal latestSize As Long, ByVal previousSize As Long, ByVal olderSize As Long, _
-    ByVal applyColor As Boolean, ByVal latestColor As Long, ByVal previousColor As Long, ByVal olderColor As Long) As Boolean
+    ByVal applyFillColor As Boolean, ByVal applyLineColor As Boolean, _
+    ByVal latestColor As Long, ByVal previousColor As Long, ByVal olderColor As Long) As Boolean
     Dim i As Long, n As Long, pt As Point, colorValue As Long
     On Error GoTo Failed
     n = ser.Points.Count
@@ -52,10 +53,8 @@ Public Function GM_ApplyPointMarkerFormatting(ByVal ser As Series, ByVal startPo
             colorValue = olderColor
             If applySize Then pt.MarkerSize = olderSize
         End If
-        If applyColor Then
-            pt.MarkerBackgroundColor = colorValue
-            pt.MarkerForegroundColor = colorValue
-        End If
+        If applyFillColor Then pt.MarkerBackgroundColor = colorValue
+        If applyLineColor Then pt.MarkerForegroundColor = colorValue
     Next i
     GM_ApplyPointMarkerFormatting = True
     Exit Function
