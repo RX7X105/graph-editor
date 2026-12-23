@@ -33,26 +33,34 @@ Failed:
     GM_ApplyPointLabelFormatting = False
 End Function
 
-Public Function GM_ApplyPointMarkerSizes(ByVal ser As Series, ByVal startPoint As Long, _
-    ByVal latestSize As Long, ByVal previousSize As Long, ByVal olderSize As Long) As Boolean
-    Dim i As Long, n As Long, pt As Point
+Public Function GM_ApplyPointMarkerFormatting(ByVal ser As Series, ByVal startPoint As Long, _
+    ByVal applySize As Boolean, ByVal latestSize As Long, ByVal previousSize As Long, ByVal olderSize As Long, _
+    ByVal applyColor As Boolean, ByVal latestColor As Long, ByVal previousColor As Long, ByVal olderColor As Long) As Boolean
+    Dim i As Long, n As Long, pt As Point, colorValue As Long
     On Error GoTo Failed
     n = ser.Points.Count
     If startPoint > n Then GoTo Failed
     For i = startPoint To n
         Set pt = ser.Points(i)
         If i = n Then
-            pt.MarkerSize = latestSize
+            colorValue = latestColor
+            If applySize Then pt.MarkerSize = latestSize
         ElseIf i = n - 1 Then
-            pt.MarkerSize = previousSize
+            colorValue = previousColor
+            If applySize Then pt.MarkerSize = previousSize
         Else
-            pt.MarkerSize = olderSize
+            colorValue = olderColor
+            If applySize Then pt.MarkerSize = olderSize
+        End If
+        If applyColor Then
+            pt.MarkerBackgroundColor = colorValue
+            pt.MarkerForegroundColor = colorValue
         End If
     Next i
-    GM_ApplyPointMarkerSizes = True
+    GM_ApplyPointMarkerFormatting = True
     Exit Function
 Failed:
-    GM_ApplyPointMarkerSizes = False
+    GM_ApplyPointMarkerFormatting = False
 End Function
 
 Public Function GM_CreateScatterSequenceArrows(ByVal co As ChartObject, ByVal ser1 As Series, _
