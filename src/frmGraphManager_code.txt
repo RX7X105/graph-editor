@@ -108,12 +108,12 @@ Private Sub BuildInterface()
     c.MultiSelect = fmMultiSelectMulti: c.ColumnCount = 4: c.ColumnWidths = "285 pt;0 pt;0 pt;0 pt"
 
     AddLabel "lblFillGroup", "■ 塗りつぶし・枠線", 12, 145, 265, 18
-    AddCheck "chkSeriesFill", "塗りつぶし", 18, 168, 88
-    AddCombo "cmbFillMode", 108, 165, 112, Array("単色", "なし", "1色グラデーション")
+    AddCheck "chkSeriesFill", "塗りつぶし", 18, 168, 62
+    AddCombo "cmbFillMode", 80, 165, 112, Array("単色", "なし", "1色グラデーション")
     AddLabel "lblFillTrans", "透明度%", 18, 196, 58, 18
     AddText "txtFillTransparency", "0", 80, 193, 42
     AddCheck "chkBorder", "枠線", 18, 225, 62
-    AddCombo "cmbBorderAction", 108, 222, 112, Array("単色", "削除")
+    AddCombo "cmbBorderAction", 80, 222, 112, Array("単色", "削除")
     AddLabel "lblBorderWeight", "太さ", 18, 253, 45, 18
     AddText "txtBorderWeight", "1", 80, 250, 42
     AddLabel "lblBorderPt", "pt", 128, 253, 18, 18
