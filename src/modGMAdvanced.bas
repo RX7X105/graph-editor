@@ -70,6 +70,7 @@ Public Function GM_CreateScatterSequenceArrows(ByVal co As ChartObject, ByVal se
     axisGroup = ser1.AxisGroup
     Set axX = chartObj.Axes(xlCategory, axisGroup)
     Set axY = chartObj.Axes(xlValue, axisGroup)
+    If axX.ScaleType <> xlScaleLinear Or axY.ScaleType <> xlScaleLinear Then GoTo Failed
     xMin = axX.MinimumScale: xMax = axX.MaximumScale
     yMin = axY.MinimumScale: yMax = axY.MaximumScale
     If xMax = xMin Or yMax = yMin Then GoTo Failed
