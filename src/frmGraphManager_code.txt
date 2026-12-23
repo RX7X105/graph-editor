@@ -44,6 +44,7 @@ Private Declare Function ChooseColor Lib "comdlg32.dll" Alias "ChooseColorA" (pC
 #End If
 
 Private mButtonHandlers As Collection
+Private mSettingsFrame As MSForms.Frame
 Private mColor As Long
 Private mColorMode As String
 Private mLoading As Boolean
@@ -59,8 +60,8 @@ Private Sub UserForm_Initialize()
     Me.Width = 850
     ' 画面内に収まる高さで起動し、下部の操作項目はフォーム内スクロールで表示する
     Me.Height = 680
-    Me.ScrollBars = fmScrollBarsVertical
-    Me.ScrollHeight = 790
+    Me.ScrollBars = fmScrollBarsNone
+    Me.ScrollHeight = 680
     Me.ScrollWidth = 850
     Me.ScrollTop = 0
     Me.StartUpPosition = 1
@@ -108,16 +109,26 @@ Private Sub BuildInterface()
     Dim c As MSForms.Control
     Set mButtonHandlers = New Collection
 
-    AddLabel "lblCharts", "対象グラフ（複数選択可）", 12, 8, 400, 18
+    Set c = Me.Controls.Add("Forms.Label.1", "lblCharts")
+    c.Caption = "対象グラフ（複数選択可）": c.Left = 12: c.Top = 8: c.Width = 400: c.Height = 18
     Set c = Me.Controls.Add("Forms.ListBox.1", "lstCharts")
     c.Left = 12: c.Top = 29: c.Width = 405: c.Height = 105
     c.MultiSelect = fmMultiSelectMulti: c.ColumnCount = 3: c.ColumnWidths = "285 pt;0 pt;0 pt"
 
-    AddLabel "lblSeries", "対象系列（複数選択可）", 430, 8, 405, 18
+    Set c = Me.Controls.Add("Forms.Label.1", "lblSeries")
+    c.Caption = "対象系列（複数選択可）": c.Left = 430: c.Top = 8: c.Width = 405: c.Height = 18
     Set c = Me.Controls.Add("Forms.ListBox.1", "lstSeries")
     c.Left = 430: c.Top = 29: c.Width = 405: c.Height = 105
     c.MultiSelect = fmMultiSelectMulti: c.ColumnCount = 4: c.ColumnWidths = "285 pt;0 pt;0 pt;0 pt"
 
+    Set mSettingsFrame = Me.Controls.Add("Forms.Frame.1", "fraSettings")
+    With mSettingsFrame
+        .Caption = vbNullString
+        .Left = 12: .Top = 145: .Width = 823: .Height = 515
+        .ScrollBars = fmScrollBarsVertical
+        .ScrollHeight = 660: .ScrollWidth = 823
+        .KeepScrollBarsVisible = fmScrollBarsVertical
+    End With
     AddLabel "lblFillGroup", "■ 塗りつぶし・枠線", 12, 145, 265, 18
     AddCheck "chkSeriesFill", "塗りつぶし", 18, 168, 62
     AddCombo "cmbFillMode", 80, 165, 112, Array("単色", "なし", "1色グラデーション")
@@ -162,14 +173,14 @@ Private Sub BuildInterface()
     AddActionButton "cmdPickCell", "セル/範囲から取得", 228, 361, 112
     AddActionButton "cmdOtherColor", "その他の色...", 346, 361, 100
     AddLabel "lblColorPreview", "選択色", 454, 366, 48, 18
-    Set c = Me.Controls.Add("Forms.Label.1", "lblColorSwatch")
-    c.Left = 506: c.Top = 361: c.Width = 25: c.Height = 22
+    Set c = mSettingsFrame.Controls.Add("Forms.Label.1", "lblColorSwatch")
+    c.Left = 494: c.Top = 216: c.Width = 25: c.Height = 22
     c.BackColor = mColor: c.BorderStyle = fmBorderStyleSingle
     AddLabel "lblColorHelp", "範囲指定時は系列一覧の順に1色ずつ割り当て", 540, 366, 295, 18
     AddLabel "lblAgeColorTarget", "色の設定先", 18, 476, 70, 18
-    Set mSpecialTargetCombo = Me.Controls.Add("Forms.ComboBox.1", "cmbSpecialColorTarget")
+    Set mSpecialTargetCombo = mSettingsFrame.Controls.Add("Forms.ComboBox.1", "cmbSpecialColorTarget")
     With mSpecialTargetCombo
-        .Left = 90: .Top = 472: .Width = 145: .Style = fmStyleDropDownList
+        .Left = 78: .Top = 327: .Width = 145: .Style = fmStyleDropDownList
         .AddItem "通常の書式色": .AddItem "最新": .AddItem "1つ前": .AddItem "それ以前": .ListIndex = 0
     End With
     AddLabel "lblAgeColorHelp", "パレットで選択した色を、ここで選んだ対象に設定", 245, 476, 580, 18
@@ -222,26 +233,26 @@ End Sub
 
 Private Sub AddLabel(ByVal nm As String, ByVal captionText As String, ByVal x As Single, ByVal y As Single, ByVal w As Single, ByVal h As Single)
     Dim c As MSForms.Label
-    Set c = Me.Controls.Add("Forms.Label.1", nm)
-    c.Caption = captionText: c.Left = x: c.Top = y: c.Width = w: c.Height = h
+    Set c = mSettingsFrame.Controls.Add("Forms.Label.1", nm)
+    c.Caption = captionText: c.Left = x - 12: c.Top = y - 145: c.Width = w: c.Height = h
 End Sub
 
 Private Sub AddCheck(ByVal nm As String, ByVal captionText As String, ByVal x As Single, ByVal y As Single, ByVal w As Single)
     Dim c As MSForms.CheckBox
-    Set c = Me.Controls.Add("Forms.CheckBox.1", nm)
-    c.Caption = captionText: c.Left = x: c.Top = y: c.Width = w: c.Value = False
+    Set c = mSettingsFrame.Controls.Add("Forms.CheckBox.1", nm)
+    c.Caption = captionText: c.Left = x - 12: c.Top = y - 145: c.Width = w: c.Value = False
 End Sub
 
 Private Sub AddText(ByVal nm As String, ByVal valueText As String, ByVal x As Single, ByVal y As Single, ByVal w As Single)
     Dim c As MSForms.TextBox
-    Set c = Me.Controls.Add("Forms.TextBox.1", nm)
-    c.Text = valueText: c.Left = x: c.Top = y: c.Width = w
+    Set c = mSettingsFrame.Controls.Add("Forms.TextBox.1", nm)
+    c.Text = valueText: c.Left = x - 12: c.Top = y - 145: c.Width = w
 End Sub
 
 Private Sub AddCombo(ByVal nm As String, ByVal x As Single, ByVal y As Single, ByVal w As Single, ByVal values As Variant)
     Dim c As MSForms.ComboBox, i As Long
-    Set c = Me.Controls.Add("Forms.ComboBox.1", nm)
-    c.Left = x: c.Top = y: c.Width = w: c.Style = fmStyleDropDownList
+    Set c = mSettingsFrame.Controls.Add("Forms.ComboBox.1", nm)
+    c.Left = x - 12: c.Top = y - 145: c.Width = w: c.Style = fmStyleDropDownList
     For i = LBound(values) To UBound(values): c.AddItem CStr(values(i)): Next i
     If c.ListCount > 0 Then c.ListIndex = 0
 End Sub
@@ -267,16 +278,16 @@ End Sub
 
 Private Sub AddColorSwatch(ByVal nm As String, ByVal colorValue As Long, ByVal x As Single, ByVal y As Single, ByVal w As Single, ByVal h As Single)
     Dim b As MSForms.CommandButton, hnd As cGMButton
-    Set b = Me.Controls.Add("Forms.CommandButton.1", nm)
-    b.Caption = vbNullString: b.Left = x: b.Top = y: b.Width = w: b.Height = h
+    Set b = mSettingsFrame.Controls.Add("Forms.CommandButton.1", nm)
+    b.Caption = vbNullString: b.Left = x - 12: b.Top = y - 145: b.Width = w: b.Height = h
     b.BackColor = colorValue: b.TakeFocusOnClick = False
     Set hnd = New cGMButton: hnd.Bind b, Me: mButtonHandlers.Add hnd
 End Sub
 
 Private Sub AddActionButton(ByVal nm As String, ByVal captionText As String, ByVal x As Single, ByVal y As Single, ByVal w As Single)
     Dim b As MSForms.CommandButton, hnd As cGMButton
-    Set b = Me.Controls.Add("Forms.CommandButton.1", nm)
-    b.Caption = captionText: b.Left = x: b.Top = y: b.Width = w: b.Height = 27
+    Set b = mSettingsFrame.Controls.Add("Forms.CommandButton.1", nm)
+    b.Caption = captionText: b.Left = x - 12: b.Top = y - 145: b.Width = w: b.Height = 27
     Set hnd = New cGMButton: hnd.Bind b, Me: mButtonHandlers.Add hnd
 End Sub
 
@@ -311,7 +322,7 @@ End Function
 
 Public Sub HandleButton(ByVal buttonName As String)
     If Left$(buttonName, 9) = "clrTheme_" Or Left$(buttonName, 12) = "clrStandard_" Then
-        SetSelectedPaletteColor Me.Controls(buttonName).BackColor
+        SetSelectedPaletteColor mSettingsFrame.Controls(buttonName).BackColor
         mColorMode = "固定色（パレット）"
         cmbColorMode.ListIndex = 0
         UpdateColorPreview
@@ -354,10 +365,10 @@ End Sub
 
 Private Sub UpdateColorPreview()
     Select Case mSpecialColorTarget
-        Case 1: Me.Controls("lblColorSwatch").BackColor = mSpecialColors(1)
-        Case 2: Me.Controls("lblColorSwatch").BackColor = mSpecialColors(2)
-        Case 3: Me.Controls("lblColorSwatch").BackColor = mSpecialColors(3)
-        Case Else: Me.Controls("lblColorSwatch").BackColor = mColor
+        Case 1: mSettingsFrame.Controls("lblColorSwatch").BackColor = mSpecialColors(1)
+        Case 2: mSettingsFrame.Controls("lblColorSwatch").BackColor = mSpecialColors(2)
+        Case 3: mSettingsFrame.Controls("lblColorSwatch").BackColor = mSpecialColors(3)
+        Case Else: mSettingsFrame.Controls("lblColorSwatch").BackColor = mColor
     End Select
 End Sub
 
@@ -953,130 +964,130 @@ Private Property Get lstSeries() As MSForms.ListBox
 End Property
 
 Private Property Get lblStatus() As MSForms.Label
-    Set lblStatus = Me.Controls("lblStatus")
+    Set lblStatus = mSettingsFrame.Controls("lblStatus")
 End Property
 
 Private Property Get chkLineColor() As MSForms.CheckBox
-    Set chkLineColor = Me.Controls("chkLineColor")
+    Set chkLineColor = mSettingsFrame.Controls("chkLineColor")
 End Property
 
 Private Property Get chkLineWeight() As MSForms.CheckBox
-    Set chkLineWeight = Me.Controls("chkLineWeight")
+    Set chkLineWeight = mSettingsFrame.Controls("chkLineWeight")
 End Property
 
 Private Property Get chkBorder() As MSForms.CheckBox
-    Set chkBorder = Me.Controls("chkBorder")
+    Set chkBorder = mSettingsFrame.Controls("chkBorder")
 End Property
 
 Private Property Get chkMarkerSize() As MSForms.CheckBox
-    Set chkMarkerSize = Me.Controls("chkMarkerSize")
+    Set chkMarkerSize = mSettingsFrame.Controls("chkMarkerSize")
 End Property
 
 Private Property Get chkMarkerFill() As MSForms.CheckBox
-    Set chkMarkerFill = Me.Controls("chkMarkerFill")
+    Set chkMarkerFill = mSettingsFrame.Controls("chkMarkerFill")
 End Property
 
 Private Property Get chkMarkerLine() As MSForms.CheckBox
-    Set chkMarkerLine = Me.Controls("chkMarkerLine")
+    Set chkMarkerLine = mSettingsFrame.Controls("chkMarkerLine")
 End Property
 
 Private Property Get chkSeriesFill() As MSForms.CheckBox
-    Set chkSeriesFill = Me.Controls("chkSeriesFill")
+    Set chkSeriesFill = mSettingsFrame.Controls("chkSeriesFill")
 End Property
 
 Private Property Get cmbBorderAction() As MSForms.ComboBox
-    Set cmbBorderAction = Me.Controls("cmbBorderAction")
+    Set cmbBorderAction = mSettingsFrame.Controls("cmbBorderAction")
 End Property
 
 Private Property Get cmbBorderStyle() As MSForms.ComboBox
-    Set cmbBorderStyle = Me.Controls("cmbBorderStyle")
+    Set cmbBorderStyle = mSettingsFrame.Controls("cmbBorderStyle")
 End Property
 
 Private Property Get cmbColorMode() As MSForms.ComboBox
-    Set cmbColorMode = Me.Controls("cmbColorMode")
+    Set cmbColorMode = mSettingsFrame.Controls("cmbColorMode")
 End Property
 
 Private Property Get txtLineWeight() As MSForms.TextBox
-    Set txtLineWeight = Me.Controls("txtLineWeight")
+    Set txtLineWeight = mSettingsFrame.Controls("txtLineWeight")
 End Property
 
 Private Property Get txtBorderWeight() As MSForms.TextBox
-    Set txtBorderWeight = Me.Controls("txtBorderWeight")
+    Set txtBorderWeight = mSettingsFrame.Controls("txtBorderWeight")
 End Property
 
 Private Property Get txtMarkerSize() As MSForms.TextBox
-    Set txtMarkerSize = Me.Controls("txtMarkerSize")
+    Set txtMarkerSize = mSettingsFrame.Controls("txtMarkerSize")
 End Property
 
 Private Property Get chkMarkerStyle() As MSForms.CheckBox
-    Set chkMarkerStyle = Me.Controls("chkMarkerStyle")
+    Set chkMarkerStyle = mSettingsFrame.Controls("chkMarkerStyle")
 End Property
 Private Property Get cmbMarkerStyle() As MSForms.ComboBox
-    Set cmbMarkerStyle = Me.Controls("cmbMarkerStyle")
+    Set cmbMarkerStyle = mSettingsFrame.Controls("cmbMarkerStyle")
 End Property
 Private Property Get cmbFillMode() As MSForms.ComboBox
-    Set cmbFillMode = Me.Controls("cmbFillMode")
+    Set cmbFillMode = mSettingsFrame.Controls("cmbFillMode")
 End Property
 Private Property Get txtFillTransparency() As MSForms.TextBox
-    Set txtFillTransparency = Me.Controls("txtFillTransparency")
+    Set txtFillTransparency = mSettingsFrame.Controls("txtFillTransparency")
 End Property
 Private Property Get cmbLineMode() As MSForms.ComboBox
-    Set cmbLineMode = Me.Controls("cmbLineMode")
+    Set cmbLineMode = mSettingsFrame.Controls("cmbLineMode")
 End Property
 Private Property Get cmbLineStyle() As MSForms.ComboBox
-    Set cmbLineStyle = Me.Controls("cmbLineStyle")
+    Set cmbLineStyle = mSettingsFrame.Controls("cmbLineStyle")
 End Property
 Private Property Get txtLineTransparency() As MSForms.TextBox
-    Set txtLineTransparency = Me.Controls("txtLineTransparency")
+    Set txtLineTransparency = mSettingsFrame.Controls("txtLineTransparency")
 End Property
 Private Property Get cmbBeginArrow() As MSForms.ComboBox
-    Set cmbBeginArrow = Me.Controls("cmbBeginArrow")
+    Set cmbBeginArrow = mSettingsFrame.Controls("cmbBeginArrow")
 End Property
 Private Property Get cmbEndArrow() As MSForms.ComboBox
-    Set cmbEndArrow = Me.Controls("cmbEndArrow")
+    Set cmbEndArrow = mSettingsFrame.Controls("cmbEndArrow")
 End Property
 
 
 Private Property Get chkAdvancedLabels() As MSForms.CheckBox
-    Set chkAdvancedLabels = Me.Controls("chkAdvancedLabels")
+    Set chkAdvancedLabels = mSettingsFrame.Controls("chkAdvancedLabels")
 End Property
 Private Property Get chkLabelFontSize() As MSForms.CheckBox
-    Set chkLabelFontSize = Me.Controls("chkLabelFontSize")
+    Set chkLabelFontSize = mSettingsFrame.Controls("chkLabelFontSize")
 End Property
 Private Property Get chkLabelBold() As MSForms.CheckBox
-    Set chkLabelBold = Me.Controls("chkLabelBold")
+    Set chkLabelBold = mSettingsFrame.Controls("chkLabelBold")
 End Property
 Private Property Get txtLabelStart() As MSForms.TextBox
-    Set txtLabelStart = Me.Controls("txtLabelStart")
+    Set txtLabelStart = mSettingsFrame.Controls("txtLabelStart")
 End Property
 Private Property Get txtLabelFontSize() As MSForms.TextBox
-    Set txtLabelFontSize = Me.Controls("txtLabelFontSize")
+    Set txtLabelFontSize = mSettingsFrame.Controls("txtLabelFontSize")
 End Property
 Private Property Get chkAdvancedMarkers() As MSForms.CheckBox
-    Set chkAdvancedMarkers = Me.Controls("chkAdvancedMarkers")
+    Set chkAdvancedMarkers = mSettingsFrame.Controls("chkAdvancedMarkers")
 End Property
 Private Property Get txtMarkerStartPoint() As MSForms.TextBox
-    Set txtMarkerStartPoint = Me.Controls("txtMarkerStartPoint")
+    Set txtMarkerStartPoint = mSettingsFrame.Controls("txtMarkerStartPoint")
 End Property
 Private Property Get txtMarkerLatestSize() As MSForms.TextBox
-    Set txtMarkerLatestSize = Me.Controls("txtMarkerLatestSize")
+    Set txtMarkerLatestSize = mSettingsFrame.Controls("txtMarkerLatestSize")
 End Property
 Private Property Get txtMarkerPreviousSize() As MSForms.TextBox
-    Set txtMarkerPreviousSize = Me.Controls("txtMarkerPreviousSize")
+    Set txtMarkerPreviousSize = mSettingsFrame.Controls("txtMarkerPreviousSize")
 End Property
 Private Property Get txtMarkerOlderSize() As MSForms.TextBox
-    Set txtMarkerOlderSize = Me.Controls("txtMarkerOlderSize")
+    Set txtMarkerOlderSize = mSettingsFrame.Controls("txtMarkerOlderSize")
 End Property
 Private Property Get txtArrowStartPoint() As MSForms.TextBox
-    Set txtArrowStartPoint = Me.Controls("txtArrowStartPoint")
+    Set txtArrowStartPoint = mSettingsFrame.Controls("txtArrowStartPoint")
 End Property
 Private Property Get txtArrowWeight() As MSForms.TextBox
-    Set txtArrowWeight = Me.Controls("txtArrowWeight")
+    Set txtArrowWeight = mSettingsFrame.Controls("txtArrowWeight")
 End Property
 Private Property Get cmbAdvancedArrowStyle() As MSForms.ComboBox
-    Set cmbAdvancedArrowStyle = Me.Controls("cmbAdvancedArrowStyle")
+    Set cmbAdvancedArrowStyle = mSettingsFrame.Controls("cmbAdvancedArrowStyle")
 End Property
 
 Private Property Get txtBorderTransparency() As MSForms.TextBox
-    Set txtBorderTransparency = Me.Controls("txtBorderTransparency")
+    Set txtBorderTransparency = mSettingsFrame.Controls("txtBorderTransparency")
 End Property
