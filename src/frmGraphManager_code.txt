@@ -58,9 +58,9 @@ Private Sub UserForm_Initialize()
     Me.Caption = "Graph Editor - グラフ編集"
     Me.Width = 850
     ' 画面内に収まる高さで起動し、下部の操作項目はフォーム内スクロールで表示する
-    Me.Height = 650
+    Me.Height = 680
     Me.ScrollBars = fmScrollBarsVertical
-    Me.ScrollHeight = 850
+    Me.ScrollHeight = 790
     Me.ScrollWidth = 850
     Me.ScrollTop = 0
     Me.StartUpPosition = 1
@@ -157,67 +157,67 @@ Private Sub BuildInterface()
     AddCheck "chkMarkerLine", "枠線色", 578, 258, 75
     AddLabel "lblMarkerNote", "※マーカー枠線の太さ・線種は独立指定できません", 578, 280, 255, 16
 
-    AddLabel "lblColorGroup", "■ 色の指定方法", 12, 345, 820, 18
-    AddCombo "cmbColorMode", 18, 368, 205, Array("固定色（パレット）", "任意のセルから取得", "系列の見出しセルから取得", "セル範囲から系列ごとに取得")
-    AddActionButton "cmdPickCell", "セル/範囲から取得", 228, 366, 112
-    AddActionButton "cmdOtherColor", "その他の色...", 346, 366, 100
-    AddLabel "lblColorPreview", "選択色", 454, 371, 48, 18
+    AddLabel "lblColorGroup", "■ 色の指定方法", 12, 340, 820, 18
+    AddCombo "cmbColorMode", 18, 363, 205, Array("固定色（パレット）", "任意のセルから取得", "系列の見出しセルから取得", "セル範囲から系列ごとに取得")
+    AddActionButton "cmdPickCell", "セル/範囲から取得", 228, 361, 112
+    AddActionButton "cmdOtherColor", "その他の色...", 346, 361, 100
+    AddLabel "lblColorPreview", "選択色", 454, 366, 48, 18
     Set c = Me.Controls.Add("Forms.Label.1", "lblColorSwatch")
-    c.Left = 506: c.Top = 366: c.Width = 25: c.Height = 22
+    c.Left = 506: c.Top = 361: c.Width = 25: c.Height = 22
     c.BackColor = mColor: c.BorderStyle = fmBorderStyleSingle
-    AddLabel "lblColorHelp", "範囲指定時は系列一覧の順に1色ずつ割り当て", 540, 371, 295, 18
-    AddLabel "lblAgeColorTarget", "色の設定先", 18, 490, 70, 18
+    AddLabel "lblColorHelp", "範囲指定時は系列一覧の順に1色ずつ割り当て", 540, 366, 295, 18
+    AddLabel "lblAgeColorTarget", "色の設定先", 18, 476, 70, 18
     Set mSpecialTargetCombo = Me.Controls.Add("Forms.ComboBox.1", "cmbSpecialColorTarget")
     With mSpecialTargetCombo
-        .Left = 90: .Top = 486: .Width = 145: .Style = fmStyleDropDownList
+        .Left = 90: .Top = 472: .Width = 145: .Style = fmStyleDropDownList
         .AddItem "通常の書式色": .AddItem "最新": .AddItem "1つ前": .AddItem "それ以前": .ListIndex = 0
     End With
-    AddLabel "lblAgeColorHelp", "パレットで選択した色を、ここで選んだ対象に設定", 245, 490, 580, 18
+    AddLabel "lblAgeColorHelp", "パレットで選択した色を、ここで選んだ対象に設定", 245, 476, 580, 18
 
-    AddLabel "lblTheme", "テーマ色・濃淡", 18, 403, 120, 16
+    AddLabel "lblTheme", "テーマ色・濃淡", 18, 395, 120, 16
     BuildThemePalette
-    AddLabel "lblStandard", "標準色", 265, 403, 70, 16
+    AddLabel "lblStandard", "標準色", 265, 395, 70, 16
     BuildStandardPalette
 
-    AddLabel "lblAdvancedGroup", "■ 追加機能：データラベル・マーカー・散布図矢印", 12, 520, 820, 18
-    AddCheck "chkAdvancedLabels", "データラベル", 18, 545, 95
-    AddLabel "lblLabelStart", "開始点", 118, 548, 42, 18
-    AddText "txtLabelStart", "1", 162, 544, 38
-    AddCheck "chkLabelFontSize", "文字サイズ", 210, 545, 75
-    AddText "txtLabelFontSize", "16", 290, 544, 38
-    AddCheck "chkLabelBold", "太字", 338, 545, 48
-    AddLabel "lblLabelColorInfo", "色は「最新・1つ前・それ以前」の3色を使用", 395, 548, 430, 18
+    AddLabel "lblAdvancedGroup", "■ 追加機能：データラベル・マーカー・散布図矢印", 12, 505, 820, 18
+    AddCheck "chkAdvancedLabels", "データラベル", 18, 528, 95
+    AddLabel "lblLabelStart", "開始点", 118, 531, 42, 18
+    AddText "txtLabelStart", "1", 162, 527, 38
+    AddCheck "chkLabelFontSize", "文字サイズ", 210, 528, 75
+    AddText "txtLabelFontSize", "16", 290, 527, 38
+    AddCheck "chkLabelBold", "太字", 338, 528, 48
+    AddLabel "lblLabelColorInfo", "色は「最新・1つ前・それ以前」の3色を使用", 395, 531, 430, 18
 
-    AddCheck "chkAdvancedMarkers", "マーカーサイズ", 18, 578, 100
-    AddLabel "lblMarkerStartPoint", "開始点", 122, 581, 42, 18
-    AddText "txtMarkerStartPoint", "1", 166, 577, 38
-    AddLabel "lblMarkerLatestSize", "最新", 215, 581, 30, 18
-    AddText "txtMarkerLatestSize", "20", 247, 577, 38
-    AddLabel "lblMarkerPreviousSize", "1つ前", 292, 581, 38, 18
-    AddText "txtMarkerPreviousSize", "16", 332, 577, 38
-    AddLabel "lblMarkerOlderSize", "それ以前", 378, 581, 48, 18
-    AddText "txtMarkerOlderSize", "12", 428, 577, 38
-    AddLabel "lblMarkerSizeNote", "pt（2～72）", 472, 581, 80, 18
+    AddCheck "chkAdvancedMarkers", "マーカーサイズ", 18, 555, 100
+    AddLabel "lblMarkerStartPoint", "開始点", 122, 558, 42, 18
+    AddText "txtMarkerStartPoint", "1", 166, 554, 38
+    AddLabel "lblMarkerLatestSize", "最新", 215, 558, 30, 18
+    AddText "txtMarkerLatestSize", "20", 247, 554, 38
+    AddLabel "lblMarkerPreviousSize", "1つ前", 292, 558, 38, 18
+    AddText "txtMarkerPreviousSize", "16", 332, 554, 38
+    AddLabel "lblMarkerOlderSize", "それ以前", 378, 558, 48, 18
+    AddText "txtMarkerOlderSize", "12", 428, 554, 38
+    AddLabel "lblMarkerSizeNote", "pt（2～72）", 472, 558, 80, 18
 
-    AddLabel "lblArrowGroup", "散布図の系列間矢印", 18, 614, 180, 18
-    AddLabel "lblArrowStartPoint", "開始点", 18, 642, 42, 18
-    AddText "txtArrowStartPoint", "1", 62, 638, 38
-    AddLabel "lblArrowWeight", "太さ", 112, 642, 30, 18
-    AddText "txtArrowWeight", "0.5", 145, 638, 42
-    AddLabel "lblArrowLineStyle", "線種", 198, 642, 30, 18
-    AddCombo "cmbAdvancedArrowStyle", 232, 638, 100, Array("破線", "実線", "点線", "一点鎖線", "二点鎖線")
-    AddActionButton "cmdCreateScatterArrows", "選択した2系列を矢印で接続", 345, 635, 190
-    AddActionButton "cmdDeleteScatterArrows", "作成した矢印を削除", 545, 635, 155
-    AddLabel "lblAdvancedNote", "矢印は同じ散布図内の2系列を対象。最新・1つ前・それ以前の色を接続順に適用します。", 18, 676, 810, 32
-    AddActionButton "cmdApplyAdvanced", "データラベル・マーカーに適用", 18, 712, 205
+    AddLabel "lblArrowGroup", "散布図の系列間矢印", 18, 585, 180, 18
+    AddLabel "lblArrowStartPoint", "開始点", 18, 613, 42, 18
+    AddText "txtArrowStartPoint", "1", 62, 609, 38
+    AddLabel "lblArrowWeight", "太さ", 112, 613, 30, 18
+    AddText "txtArrowWeight", "0.5", 145, 609, 42
+    AddLabel "lblArrowLineStyle", "線種", 198, 613, 30, 18
+    AddCombo "cmbAdvancedArrowStyle", 232, 609, 100, Array("破線", "実線", "点線", "一点鎖線", "二点鎖線")
+    AddActionButton "cmdCreateScatterArrows", "選択した2系列を矢印で接続", 345, 606, 190
+    AddActionButton "cmdDeleteScatterArrows", "作成した矢印を削除", 545, 606, 155
+    AddLabel "lblAdvancedNote", "矢印は同じ散布図内の2系列を対象。最新・1つ前・それ以前の色を接続順に適用します。", 18, 640, 810, 32
+    AddActionButton "cmdApplyAdvanced", "データラベル・マーカーに適用", 18, 675, 205
 
-    AddActionButton "cmdRefresh", "一覧更新", 12, 770, 85
-    AddActionButton "cmdLoadSeries", "系列一覧を更新", 103, 770, 120
-    AddActionButton "cmdSelectAllCharts", "グラフ全選択", 229, 770, 95
-    AddActionButton "cmdSelectAllSeries", "系列全選択", 330, 770, 95
-    AddActionButton "cmdApply", "選択系列に適用", 431, 770, 125
-    AddActionButton "cmdClose", "閉じる", 564, 770, 80
-    AddLabel "lblStatus", "準備完了", 12, 807, 820, 35
+    AddActionButton "cmdRefresh", "一覧更新", 12, 720, 85
+    AddActionButton "cmdLoadSeries", "系列一覧を更新", 103, 720, 120
+    AddActionButton "cmdSelectAllCharts", "グラフ全選択", 229, 720, 95
+    AddActionButton "cmdSelectAllSeries", "系列全選択", 330, 720, 95
+    AddActionButton "cmdApply", "選択系列に適用", 431, 720, 125
+    AddActionButton "cmdClose", "閉じる", 564, 720, 80
+    AddLabel "lblStatus", "準備完了", 12, 755, 820, 35
 End Sub
 
 Private Sub AddLabel(ByVal nm As String, ByVal captionText As String, ByVal x As Single, ByVal y As Single, ByVal w As Single, ByVal h As Single)
@@ -253,7 +253,7 @@ Private Sub BuildThemePalette()
         baseColor = GetThemeBaseColor(ti)
         For vi = 0 To 4
             AddColorSwatch "clrTheme_" & ti & "_" & vi, TintColor(baseColor, CDbl(factors(vi))), _
-                18 + (ti - 1) * 18, 425 + vi * 14, 16, 12
+                18 + (ti - 1) * 16, 415 + vi * 11, 14, 9
         Next vi
     Next ti
 End Sub
@@ -261,7 +261,7 @@ End Sub
 Private Sub BuildStandardPalette()
     Dim i As Long
     For i = 1 To 10
-        AddColorSwatch "clrStandard_" & i, GetStandardColor(i), 265 + (i - 1) * 18, 425, 16, 14
+        AddColorSwatch "clrStandard_" & i, GetStandardColor(i), 265 + (i - 1) * 16, 415, 14, 10
     Next i
 End Sub
 
