@@ -109,39 +109,39 @@ Private Sub BuildInterface()
 
     AddLabel "lblFillGroup", "■ 塗りつぶし・枠線", 12, 145, 265, 18
     AddCheck "chkSeriesFill", "塗りつぶし", 18, 168, 88
-    AddCombo "cmbFillMode", 108, 165, 145, Array("単色", "なし", "1色グラデーション")
+    AddCombo "cmbFillMode", 108, 165, 112, Array("単色", "なし", "1色グラデーション")
     AddLabel "lblFillTrans", "透明度%", 18, 196, 58, 18
     AddText "txtFillTransparency", "0", 80, 193, 42
     AddCheck "chkBorder", "枠線", 18, 225, 62
-    AddCombo "cmbBorderAction", 82, 222, 78, Array("単色", "削除")
-    AddText "txtBorderWeight", "1", 165, 222, 38
-    AddLabel "lblBorderPt", "pt", 205, 225, 18, 18
-    AddCombo "cmbBorderStyle", 18, 250, 110, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
-    AddLabel "lblBorderTrans", "透明度%", 140, 253, 58, 18
-    AddText "txtBorderTransparency", "0", 202, 250, 42
+    AddCombo "cmbBorderAction", 108, 222, 78, Array("単色", "削除")
+    AddText "txtBorderWeight", "1", 190, 222, 38
+    AddLabel "lblBorderPt", "pt", 230, 225, 18, 18
+    AddCombo "cmbBorderStyle", 108, 250, 110, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
+    AddLabel "lblBorderTrans", "透明度%", 18, 253, 58, 18
+    AddText "txtBorderTransparency", "0", 80, 250, 42
 
     AddLabel "lblLineGroup", "■ 線", 292, 145, 265, 18
     AddCheck "chkLineColor", "線の書式", 298, 168, 82
-    AddCombo "cmbLineMode", 382, 165, 75, Array("単色", "なし")
+    AddCombo "cmbLineMode", 382, 165, 78, Array("単色", "なし")
     AddCheck "chkLineWeight", "太さ", 462, 168, 48
     AddText "txtLineWeight", "1.5", 510, 165, 42
-    AddCombo "cmbLineStyle", 298, 195, 110, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
-    AddLabel "lblLineTrans", "透明度%", 414, 198, 58, 18
-    AddText "txtLineTransparency", "0", 474, 195, 42
-    AddLabel "lblArrowBegin", "始点", 298, 228, 30, 18
-    AddCombo "cmbBeginArrow", 330, 225, 95, Array("なし", "三角", "オープン", "ひし形", "丸")
-    AddLabel "lblArrowEnd", "終点", 430, 228, 30, 18
-    AddCombo "cmbEndArrow", 462, 225, 90, Array("なし", "三角", "オープン", "ひし形", "丸")
+    AddCombo "cmbLineStyle", 382, 195, 110, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
+    AddLabel "lblLineTrans", "透明度%", 298, 228, 58, 18
+    AddText "txtLineTransparency", "0", 360, 225, 42
+    AddLabel "lblArrowBegin", "始点", 410, 228, 30, 18
+    AddCombo "cmbBeginArrow", 442, 225, 78, Array("なし", "三角", "オープン", "ひし形", "丸")
+    AddLabel "lblArrowEnd", "終点", 298, 258, 30, 18
+    AddCombo "cmbEndArrow", 330, 255, 90, Array("なし", "三角", "オープン", "ひし形", "丸")
 
     AddLabel "lblMarkerGroup", "■ マーカー", 572, 145, 263, 18
-    AddCheck "chkMarkerStyle", "種類", 578, 168, 52
-    AddCombo "cmbMarkerStyle", 632, 165, 105, Array("自動", "なし", "円", "四角", "ひし形", "三角", "×", "+", "星")
+    AddCheck "chkMarkerStyle", "種類", 578, 168, 62
+    AddCombo "cmbMarkerStyle", 646, 165, 108, Array("自動", "なし", "円", "四角", "ひし形", "三角", "×", "+", "星")
     AddCheck "chkMarkerSize", "サイズ", 578, 198, 62
-    AddText "txtMarkerSize", "7", 642, 195, 42
-    AddLabel "lblMarkerPt", "pt", 687, 198, 18, 18
-    AddCheck "chkMarkerFill", "塗りつぶし色", 710, 198, 110
-    AddCheck "chkMarkerLine", "枠線色", 578, 228, 75
-    AddLabel "lblMarkerNote", "※マーカー枠線の太さ・線種は独立指定できません", 578, 253, 255, 28
+    AddText "txtMarkerSize", "7", 646, 195, 42
+    AddLabel "lblMarkerPt", "pt", 691, 198, 18, 18
+    AddCheck "chkMarkerFill", "塗りつぶし色", 578, 228, 110
+    AddCheck "chkMarkerLine", "枠線色", 578, 258, 75
+    AddLabel "lblMarkerNote", "※マーカー枠線の太さ・線種は独立指定できません", 578, 280, 255, 16
 
     AddLabel "lblColorGroup", "■ 色の指定方法", 12, 290, 820, 18
     AddCombo "cmbColorMode", 18, 313, 205, Array("固定色（パレット）", "任意のセルから取得", "系列の見出しセルから取得", "セル範囲から系列ごとに取得")
