@@ -676,6 +676,10 @@ Private Sub CreateSelectedScatterArrows()
     If MsgBox("選択した2系列を指定順で矢印接続しますか？既存のGraph Editor矢印は作り直します。", vbQuestion + vbYesNo) <> vbYes Then Exit Sub
     On Error GoTo EH
     made = GM_CreateScatterSequenceArrows(co, ser1, ser2, startPoint, mSpecialColors(1), mSpecialColors(2), mSpecialColors(3), weight, CStr(cmbAdvancedArrowStyle.Value))
+    If made = 0 Then
+        MsgBox "有効な接続点が不足しているか、軸設定を取得できませんでした。矢印は作成されていません。", vbExclamation
+        Exit Sub
+    End If
     lblStatus.Caption = "矢印を " & made & " 本作成しました。"
     MsgBox lblStatus.Caption, vbInformation
     Exit Sub
