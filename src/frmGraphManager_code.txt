@@ -77,6 +77,30 @@ End Sub
 
 Private Sub UserForm_Activate()
     EnableFormResize
+    UpdateSettingsViewport
+End Sub
+
+Private Sub UserForm_Resize()
+    UpdateSettingsViewport
+End Sub
+
+Private Sub UpdateSettingsViewport()
+    On Error Resume Next
+    If mSettingsFrame Is Nothing Then Exit Sub
+
+    ' 選択リストは固定し、設定フレームだけフォームの内側高さに追従させる
+    mSettingsFrame.Height = Me.InsideHeight - mSettingsFrame.Top - 12
+    If mSettingsFrame.Height < 120 Then mSettingsFrame.Height = 120
+
+    ' 内容全体の高さは固定。表示領域が縮んだ分だけフレーム内でスクロールする
+    mSettingsFrame.ScrollHeight = 660
+    mSettingsFrame.ScrollWidth = 823
+    On Error GoTo 0
+End Sub
+
+Private Sub lstCharts_Click()
+    ' グラフの選択状態が変わったら系列一覧を自動更新する
+    LoadSeriesForSelectedCharts
 End Sub
 
 Private Sub EnableFormResize()
