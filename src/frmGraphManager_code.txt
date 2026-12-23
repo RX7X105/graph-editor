@@ -47,6 +47,9 @@ Private mButtonHandlers As Collection
 Private mColor As Long
 Private mColorMode As String
 Private mLoading As Boolean
+Private mRangeColors() As Long
+Private mRangeColorCount As Long
+Private mUseRangeColors As Boolean
 
 Private Sub UserForm_Initialize()
     Me.Caption = "Graph Editor - 系列書式"
@@ -141,14 +144,14 @@ Private Sub BuildInterface()
     AddLabel "lblMarkerNote", "※マーカー枠線の太さ・線種は独立指定できません", 578, 253, 255, 28
 
     AddLabel "lblColorGroup", "■ 色の指定方法", 12, 290, 820, 18
-    AddCombo "cmbColorMode", 18, 313, 190, Array("固定色（パレット）", "任意のセルから取得", "系列の見出しセルから取得")
-    AddActionButton "cmdPickCell", "セルから取得", 216, 311, 100
-    AddActionButton "cmdOtherColor", "その他の色...", 322, 311, 100
-    AddLabel "lblColorPreview", "選択色", 438, 316, 48, 18
+    AddCombo "cmbColorMode", 18, 313, 205, Array("固定色（パレット）", "任意のセルから取得", "系列の見出しセルから取得", "セル範囲から系列ごとに取得")
+    AddActionButton "cmdPickCell", "セル/範囲から取得", 228, 311, 112
+    AddActionButton "cmdOtherColor", "その他の色...", 346, 311, 100
+    AddLabel "lblColorPreview", "選択色", 454, 316, 48, 18
     Set c = Me.Controls.Add("Forms.Label.1", "lblColorSwatch")
-    c.Left = 490: c.Top = 311: c.Width = 25: c.Height = 22
+    c.Left = 506: c.Top = 311: c.Width = 25: c.Height = 22
     c.BackColor = mColor: c.BorderStyle = fmBorderStyleSingle
-    AddLabel "lblColorHelp", "見出しセル色は系列名の参照元から取得", 526, 316, 300, 18
+    AddLabel "lblColorHelp", "範囲指定時は系列一覧の順に1色ずつ割り当て", 540, 316, 295, 18
 
     AddLabel "lblTheme", "テーマ色・濃淡", 18, 348, 120, 16
     BuildThemePalette
@@ -289,15 +292,43 @@ Private Sub ShowOtherColorDialog()
 End Sub
 
 Private Sub PickCellColor()
-    Dim picked As Range
+    Dim picked As Range, i As Long, cellRef As Range
     On Error Resume Next
-    Set picked = Application.InputBox("色の見本にするセルを1つ選択してください。", "セルの色を取得", Type:=8)
+    If cmbColorMode.Value = "セル範囲から系列ごとに取得" Then
+        Set picked = Application.InputBox("選択系列数と同じ数のセルを、1行または1列の範囲で選択してください。", "系列ごとのセル色を取得", Type:=8)
+    Else
+        Set picked = Application.InputBox("色の見本にするセルを1つ選択してください。", "セルの色を取得", Type:=8)
+    End If
     On Error GoTo 0
     If picked Is Nothing Then Exit Sub
-    mColor = picked.Cells(1, 1).Interior.Color
-    cmbColorMode.ListIndex = 1
-    UpdateColorPreview
-    lblStatus.Caption = "セル " & picked.Cells(1, 1).Address(External:=True) & " の塗りつぶし色を取得しました。"
+    If cmbColorMode.Value = "セル範囲から系列ごとに取得" Then
+        If picked.Areas.Count <> 1 Then
+            MsgBox "連続した1行または1列のセル範囲を選択してください。", vbExclamation: Exit Sub
+        End If
+        If picked.Rows.Count <> 1 And picked.Columns.Count <> 1 Then
+            MsgBox "セル範囲は1行または1列にしてください。", vbExclamation: Exit Sub
+        End If
+        mRangeColorCount = picked.Cells.Count
+        ReDim mRangeColors(1 To mRangeColorCount)
+        For i = 1 To mRangeColorCount
+            If picked.Rows.Count = 1 Then
+                Set cellRef = picked.Cells(1, i)
+            Else
+                Set cellRef = picked.Cells(i, 1)
+            End If
+            mRangeColors(i) = cellRef.Interior.Color
+        Next i
+        mUseRangeColors = True
+        If mRangeColorCount > 0 Then mColor = mRangeColors(1)
+        UpdateColorPreview
+        lblStatus.Caption = "セル範囲 " & picked.Address(External:=True) & " から " & mRangeColorCount & " 色を取得しました。系列一覧の順に割り当てます。"
+    Else
+        mColor = picked.Cells(1, 1).Interior.Color
+        mUseRangeColors = False
+        cmbColorMode.ListIndex = 1
+        UpdateColorPreview
+        lblStatus.Caption = "セル " & picked.Cells(1, 1).Address(External:=True) & " の塗りつぶし色を取得しました。"
+    End If
 End Sub
 
 Private Sub LoadCharts()
@@ -354,7 +385,7 @@ Private Sub ApplyChanges()
     Dim doMarkerStyle As Boolean, doMarkerSize As Boolean, doMarkerFill As Boolean, doMarkerLine As Boolean
     Dim lineWeight As Double, borderWeight As Double, markerSize As Long
     Dim lineTrans As Double, borderTrans As Double, fillTrans As Double
-    Dim i As Long, applied As Long, skipped As Long, ok As Boolean
+    Dim i As Long, applied As Long, skipped As Long, ok As Boolean, colorIndex As Long
     Dim wsName As String, coName As String, seriesIndex As Long
     Dim co As ChartObject, ser As Series, targetColor As Long, isLineSeries As Boolean
     Dim needsColor As Boolean, didApply As Boolean
@@ -388,11 +419,22 @@ Private Sub ApplyChanges()
         If markerSize < 2 Or markerSize > 72 Then MsgBox "マーカーサイズは2～72で指定してください。", vbExclamation: Exit Sub
     End If
     If SelectedSeriesCount = 0 Then MsgBox "変更する系列を選択してください。", vbInformation: Exit Sub
+    If cmbColorMode.Value = "セル範囲から系列ごとに取得" Then
+        If Not mUseRangeColors Then
+            MsgBox "先に「セル/範囲から取得」でセル範囲を指定してください。", vbExclamation: Exit Sub
+        End If
+        If mRangeColorCount <> SelectedSeriesCount Then
+            MsgBox "セル数と選択系列数が一致していません。" & vbCrLf & _
+                   "セル数：" & mRangeColorCount & vbCrLf & "選択系列数：" & SelectedSeriesCount, vbExclamation: Exit Sub
+        End If
+    End If
     If MsgBox("選択した " & SelectedSeriesCount & " 系列に変更を適用しますか？", vbQuestion + vbYesNo) <> vbYes Then Exit Sub
     Application.ScreenUpdating = False
     On Error GoTo FatalError
+    colorIndex = 0
     For i = 0 To lstSeries.ListCount - 1
         If lstSeries.Selected(i) Then
+            colorIndex = colorIndex + 1
             wsName = CStr(lstSeries.List(i, 1)): coName = CStr(lstSeries.List(i, 2))
             seriesIndex = CLng(lstSeries.List(i, 3))
             Set co = GM_GetChartObject(wsName, coName)
@@ -407,7 +449,9 @@ Private Sub ApplyChanges()
                         Or (doBorder And Not isLineSeries And cmbBorderAction.Value <> "削除") _
                         Or (doFill And cmbFillMode.Value <> "なし") Or doMarkerFill Or doMarkerLine
                     targetColor = mColor
-                    If needsColor And cmbColorMode.Value = "系列の見出しセルから取得" Then
+                    If needsColor And cmbColorMode.Value = "セル範囲から系列ごとに取得" Then
+                        targetColor = mRangeColors(colorIndex)
+                    ElseIf needsColor And cmbColorMode.Value = "系列の見出しセルから取得" Then
                         If Not TryGetHeaderColor(ser, targetColor) Then ok = False
                     End If
                     If ok Then
