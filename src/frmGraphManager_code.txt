@@ -1027,6 +1027,47 @@ Private Property Get cmbEndArrow() As MSForms.ComboBox
     Set cmbEndArrow = Me.Controls("cmbEndArrow")
 End Property
 
+
+Private Property Get chkAdvancedLabels() As MSForms.CheckBox
+    Set chkAdvancedLabels = Me.Controls("chkAdvancedLabels")
+End Property
+Private Property Get chkLabelFontSize() As MSForms.CheckBox
+    Set chkLabelFontSize = Me.Controls("chkLabelFontSize")
+End Property
+Private Property Get chkLabelBold() As MSForms.CheckBox
+    Set chkLabelBold = Me.Controls("chkLabelBold")
+End Property
+Private Property Get txtLabelStart() As MSForms.TextBox
+    Set txtLabelStart = Me.Controls("txtLabelStart")
+End Property
+Private Property Get txtLabelFontSize() As MSForms.TextBox
+    Set txtLabelFontSize = Me.Controls("txtLabelFontSize")
+End Property
+Private Property Get chkAdvancedMarkers() As MSForms.CheckBox
+    Set chkAdvancedMarkers = Me.Controls("chkAdvancedMarkers")
+End Property
+Private Property Get txtMarkerStartPoint() As MSForms.TextBox
+    Set txtMarkerStartPoint = Me.Controls("txtMarkerStartPoint")
+End Property
+Private Property Get txtMarkerLatestSize() As MSForms.TextBox
+    Set txtMarkerLatestSize = Me.Controls("txtMarkerLatestSize")
+End Property
+Private Property Get txtMarkerPreviousSize() As MSForms.TextBox
+    Set txtMarkerPreviousSize = Me.Controls("txtMarkerPreviousSize")
+End Property
+Private Property Get txtMarkerOlderSize() As MSForms.TextBox
+    Set txtMarkerOlderSize = Me.Controls("txtMarkerOlderSize")
+End Property
+Private Property Get txtArrowStartPoint() As MSForms.TextBox
+    Set txtArrowStartPoint = Me.Controls("txtArrowStartPoint")
+End Property
+Private Property Get txtArrowWeight() As MSForms.TextBox
+    Set txtArrowWeight = Me.Controls("txtArrowWeight")
+End Property
+Private Property Get cmbAdvancedArrowStyle() As MSForms.ComboBox
+    Set cmbAdvancedArrowStyle = Me.Controls("cmbAdvancedArrowStyle")
+End Property
+
 Private Property Get txtBorderTransparency() As MSForms.TextBox
     Set txtBorderTransparency = Me.Controls("txtBorderTransparency")
 End Property
