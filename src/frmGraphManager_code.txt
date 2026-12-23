@@ -50,15 +50,22 @@ Private mLoading As Boolean
 Private mRangeColors() As Long
 Private mRangeColorCount As Long
 Private mUseRangeColors As Boolean
+Private mSpecialColors(1 To 3) As Long
+Private mSpecialColorTarget As Long
+Private WithEvents mSpecialTargetCombo As MSForms.ComboBox
 
 Private Sub UserForm_Initialize()
-    Me.Caption = "Graph Editor - 系列書式"
+    Me.Caption = "Graph Editor - グラフ編集"
     Me.Width = 850
-    Me.Height = 590
+    Me.Height = 860
     Me.ScrollBars = fmScrollBarsNone
     Me.StartUpPosition = 1
     mColor = RGB(68, 114, 196)
     mColorMode = "固定色"
+    mSpecialColors(1) = RGB(255, 0, 0)
+    mSpecialColors(2) = RGB(0, 0, 255)
+    mSpecialColors(3) = RGB(0, 0, 0)
+    mSpecialColorTarget = 0
     BuildInterface
     LoadCharts
 End Sub
@@ -155,19 +162,57 @@ Private Sub BuildInterface()
     c.Left = 506: c.Top = 366: c.Width = 25: c.Height = 22
     c.BackColor = mColor: c.BorderStyle = fmBorderStyleSingle
     AddLabel "lblColorHelp", "範囲指定時は系列一覧の順に1色ずつ割り当て", 540, 371, 295, 18
+    AddLabel "lblAgeColorTarget", "色の設定先", 18, 490, 70, 18
+    Set mSpecialTargetCombo = Me.Controls.Add("Forms.ComboBox.1", "cmbSpecialColorTarget")
+    With mSpecialTargetCombo
+        .Left = 90: .Top = 486: .Width = 145: .Style = fmStyleDropDownList
+        .AddItem "通常の書式色": .AddItem "最新": .AddItem "1つ前": .AddItem "それ以前": .ListIndex = 0
+    End With
+    AddLabel "lblAgeColorHelp", "パレットで選択した色を、ここで選んだ対象に設定", 245, 490, 580, 18
 
     AddLabel "lblTheme", "テーマ色・濃淡", 18, 403, 120, 16
     BuildThemePalette
     AddLabel "lblStandard", "標準色", 265, 403, 70, 16
     BuildStandardPalette
 
-    AddActionButton "cmdRefresh", "一覧更新", 12, 510, 85
-    AddActionButton "cmdLoadSeries", "系列一覧を更新", 103, 510, 120
-    AddActionButton "cmdSelectAllCharts", "グラフ全選択", 229, 510, 95
-    AddActionButton "cmdSelectAllSeries", "系列全選択", 330, 510, 95
-    AddActionButton "cmdApply", "選択系列に適用", 431, 510, 125
-    AddActionButton "cmdClose", "閉じる", 564, 510, 80
-    AddLabel "lblStatus", "準備完了", 12, 547, 820, 35
+    AddLabel "lblAdvancedGroup", "■ 追加機能：データラベル・マーカー・散布図矢印", 12, 520, 820, 18
+    AddCheck "chkAdvancedLabels", "データラベル", 18, 545, 95
+    AddLabel "lblLabelStart", "開始点", 118, 548, 42, 18
+    AddText "txtLabelStart", "1", 162, 544, 38
+    AddCheck "chkLabelFontSize", "文字サイズ", 210, 545, 75
+    AddText "txtLabelFontSize", "16", 290, 544, 38
+    AddCheck "chkLabelBold", "太字", 338, 545, 48
+    AddLabel "lblLabelColorInfo", "色は「最新・1つ前・それ以前」の3色を使用", 395, 548, 430, 18
+
+    AddCheck "chkAdvancedMarkers", "マーカーサイズ", 18, 578, 100
+    AddLabel "lblMarkerStartPoint", "開始点", 122, 581, 42, 18
+    AddText "txtMarkerStartPoint", "1", 166, 577, 38
+    AddLabel "lblMarkerLatestSize", "最新", 215, 581, 30, 18
+    AddText "txtMarkerLatestSize", "20", 247, 577, 38
+    AddLabel "lblMarkerPreviousSize", "1つ前", 292, 581, 38, 18
+    AddText "txtMarkerPreviousSize", "16", 332, 577, 38
+    AddLabel "lblMarkerOlderSize", "それ以前", 378, 581, 48, 18
+    AddText "txtMarkerOlderSize", "12", 428, 577, 38
+    AddLabel "lblMarkerSizeNote", "pt（2～72）", 472, 581, 80, 18
+
+    AddLabel "lblArrowGroup", "散布図の系列間矢印", 18, 614, 180, 18
+    AddLabel "lblArrowStartPoint", "開始点", 18, 642, 42, 18
+    AddText "txtArrowStartPoint", "1", 62, 638, 38
+    AddLabel "lblArrowWeight", "太さ", 112, 642, 30, 18
+    AddText "txtArrowWeight", "0.5", 145, 638, 42
+    AddLabel "lblArrowLineStyle", "線種", 198, 642, 30, 18
+    AddCombo "cmbAdvancedArrowStyle", 232, 638, 100, Array("破線", "実線", "点線", "一点鎖線", "二点鎖線")
+    AddActionButton "cmdCreateScatterArrows", "選択した2系列を矢印で接続", 345, 635, 190
+    AddActionButton "cmdDeleteScatterArrows", "作成した矢印を削除", 545, 635, 155
+    AddLabel "lblAdvancedNote", "矢印は同じ散布図内の2系列を対象。最新・1つ前・それ以前の色を接続順に適用します。", 18, 676, 810, 32
+
+    AddActionButton "cmdRefresh", "一覧更新", 12, 770, 85
+    AddActionButton "cmdLoadSeries", "系列一覧を更新", 103, 770, 120
+    AddActionButton "cmdSelectAllCharts", "グラフ全選択", 229, 770, 95
+    AddActionButton "cmdSelectAllSeries", "系列全選択", 330, 770, 95
+    AddActionButton "cmdApply", "選択系列に適用", 431, 770, 125
+    AddActionButton "cmdClose", "閉じる", 564, 770, 80
+    AddLabel "lblStatus", "準備完了", 12, 807, 820, 35
 End Sub
 
 Private Sub AddLabel(ByVal nm As String, ByVal captionText As String, ByVal x As Single, ByVal y As Single, ByVal w As Single, ByVal h As Single)
@@ -261,7 +306,7 @@ End Function
 
 Public Sub HandleButton(ByVal buttonName As String)
     If Left$(buttonName, 9) = "clrTheme_" Or Left$(buttonName, 12) = "clrStandard_" Then
-        mColor = Me.Controls(buttonName).BackColor
+        SetSelectedPaletteColor Me.Controls(buttonName).BackColor
         mColorMode = "固定色（パレット）"
         cmbColorMode.ListIndex = 0
         UpdateColorPreview
@@ -275,12 +320,40 @@ Public Sub HandleButton(ByVal buttonName As String)
         Case "cmdApply": ApplyChanges
         Case "cmdOtherColor": ShowOtherColorDialog
         Case "cmdPickCell": PickCellColor
+        Case "cmdCreateScatterArrows": CreateSelectedScatterArrows
+        Case "cmdDeleteScatterArrows": DeleteSelectedScatterArrows
+        Case "cmdApplyAdvanced": ApplyAdvancedPointFormatting
         Case "cmdClose": Unload Me
     End Select
 End Sub
 
+Private Sub SetSelectedPaletteColor(ByVal colorValue As Long)
+    Select Case mSpecialColorTarget
+        Case 1: mSpecialColors(1) = colorValue
+        Case 2: mSpecialColors(2) = colorValue
+        Case 3: mSpecialColors(3) = colorValue
+        Case Else: mColor = colorValue
+    End Select
+End Sub
+
+Private Sub mSpecialTargetCombo_Change()
+    If mSpecialTargetCombo Is Nothing Then Exit Sub
+    Select Case mSpecialTargetCombo.ListIndex
+        Case 1: mSpecialColorTarget = 1
+        Case 2: mSpecialColorTarget = 2
+        Case 3: mSpecialColorTarget = 3
+        Case Else: mSpecialColorTarget = 0
+    End Select
+    UpdateColorPreview
+End Sub
+
 Private Sub UpdateColorPreview()
-    Me.Controls("lblColorSwatch").BackColor = mColor
+    Select Case mSpecialColorTarget
+        Case 1: Me.Controls("lblColorSwatch").BackColor = mSpecialColors(1)
+        Case 2: Me.Controls("lblColorSwatch").BackColor = mSpecialColors(2)
+        Case 3: Me.Controls("lblColorSwatch").BackColor = mSpecialColors(3)
+        Case Else: Me.Controls("lblColorSwatch").BackColor = mColor
+    End Select
 End Sub
 
 Private Sub ShowOtherColorDialog()
@@ -289,7 +362,7 @@ Private Sub ShowOtherColorDialog()
     cc.rgbResult = mColor: cc.lpCustColors = VarPtr(customColors(0))
     cc.Flags = &H1 Or &H2
     If ChooseColor(cc) <> 0 Then
-        mColor = cc.rgbResult: cmbColorMode.ListIndex = 0
+        SetSelectedPaletteColor cc.rgbResult: cmbColorMode.ListIndex = 0
         UpdateColorPreview
     End If
 End Sub
@@ -490,6 +563,137 @@ Private Sub ApplyChanges()
 FatalError:
     Application.ScreenUpdating = True
     MsgBox "処理中にエラーが発生しました。" & vbCrLf & Err.Number & " : " & Err.Description, vbExclamation
+End Sub
+
+
+Private Sub ApplyAdvancedPointFormatting()
+    Dim i As Long, applied As Long, skipped As Long
+    Dim startLabel As Long, startMarker As Long, labelSize As Long
+    Dim sLatest As Long, sPrevious As Long, sOlder As Long
+    Dim wsName As String, coName As String, seriesIndex As Long
+    Dim co As ChartObject, ser As Series, ok As Boolean
+    If Not chkAdvancedLabels.Value And Not chkAdvancedMarkers.Value Then
+        MsgBox "データラベルまたはマーカーサイズを選択してください。", vbInformation
+        Exit Sub
+    End If
+    If SelectedSeriesCount = 0 Then
+        MsgBox "対象系列を選択してください。", vbInformation
+        Exit Sub
+    End If
+    If chkAdvancedLabels.Value Then
+        If Not IsNumeric(txtLabelStart.Text) Then MsgBox "データラベルの開始点は整数で指定してください。", vbExclamation: Exit Sub
+        startLabel = CLng(txtLabelStart.Text)
+        If startLabel < 1 Then MsgBox "開始点は1以上で指定してください。", vbExclamation: Exit Sub
+        If chkLabelFontSize.Value Then
+            If Not IsNumeric(txtLabelFontSize.Text) Then MsgBox "文字サイズを数値で指定してください。", vbExclamation: Exit Sub
+            labelSize = CLng(txtLabelFontSize.Text)
+            If labelSize < 1 Or labelSize > 72 Then MsgBox "文字サイズは1～72で指定してください。", vbExclamation: Exit Sub
+        End If
+    End If
+    If chkAdvancedMarkers.Value Then
+        If Not IsNumeric(txtMarkerStartPoint.Text) Then MsgBox "マーカーの開始点は整数で指定してください。", vbExclamation: Exit Sub
+        startMarker = CLng(txtMarkerStartPoint.Text)
+        If startMarker < 1 Then MsgBox "開始点は1以上で指定してください。", vbExclamation: Exit Sub
+        If Not IsNumeric(txtMarkerLatestSize.Text) Or Not IsNumeric(txtMarkerPreviousSize.Text) Or Not IsNumeric(txtMarkerOlderSize.Text) Then
+            MsgBox "マーカーサイズは整数で指定してください。", vbExclamation: Exit Sub
+        End If
+        sLatest = CLng(txtMarkerLatestSize.Text): sPrevious = CLng(txtMarkerPreviousSize.Text): sOlder = CLng(txtMarkerOlderSize.Text)
+        If sLatest < 2 Or sLatest > 72 Or sPrevious < 2 Or sPrevious > 72 Or sOlder < 2 Or sOlder > 72 Then
+            MsgBox "マーカーサイズは2～72で指定してください。", vbExclamation: Exit Sub
+        End If
+    End If
+    If MsgBox("選択した系列のデータポイント書式を変更しますか？", vbQuestion + vbYesNo) <> vbYes Then Exit Sub
+    Application.ScreenUpdating = False
+    On Error GoTo EH
+    For i = 0 To lstSeries.ListCount - 1
+        If lstSeries.Selected(i) Then
+            wsName = CStr(lstSeries.List(i, 1)): coName = CStr(lstSeries.List(i, 2))
+            seriesIndex = CLng(lstSeries.List(i, 3))
+            Set co = GM_GetChartObject(wsName, coName)
+            ok = False
+            If Not co Is Nothing Then
+                If seriesIndex <= co.Chart.SeriesCollection.Count Then
+                    Set ser = co.Chart.SeriesCollection(seriesIndex)
+                    ok = True
+                    If chkAdvancedLabels.Value Then
+                        If Not GM_ApplyPointLabelFormatting(ser, startLabel, mSpecialColors(1), mSpecialColors(2), mSpecialColors(3), chkLabelFontSize.Value, labelSize, chkLabelBold.Value) Then ok = False
+                    End If
+                    If chkAdvancedMarkers.Value Then
+                        If Not GM_ApplyPointMarkerSizes(ser, startMarker, sLatest, sPrevious, sOlder) Then ok = False
+                    End If
+                End If
+            End If
+            If ok Then applied = applied + 1 Else skipped = skipped + 1
+        End If
+    Next i
+    Application.ScreenUpdating = True
+    lblStatus.Caption = "追加機能の処理完了：成功 " & applied & " 系列 / 対象外・失敗 " & skipped & " 系列"
+    MsgBox lblStatus.Caption, vbInformation
+    Exit Sub
+EH:
+    Application.ScreenUpdating = True
+    MsgBox "追加機能の処理中にエラーが発生しました。" & vbCrLf & Err.Number & " : " & Err.Description, vbExclamation
+End Sub
+
+Private Sub CreateSelectedScatterArrows()
+    Dim selectedCount As Long, i As Long, firstRow As Long, secondRow As Long
+    Dim wsName As String, coName As String, idx As Long, startPoint As Long
+    Dim co As ChartObject, ser1 As Series, ser2 As Series
+    Dim weight As Double, made As Long
+    For i = 0 To lstSeries.ListCount - 1
+        If lstSeries.Selected(i) Then
+            selectedCount = selectedCount + 1
+            If selectedCount = 1 Then firstRow = i
+            If selectedCount = 2 Then secondRow = i
+        End If
+    Next i
+    If selectedCount <> 2 Then
+        MsgBox "矢印を作成する散布図の系列を2つだけ選択してください。", vbExclamation
+        Exit Sub
+    End If
+    If Not IsNumeric(txtArrowStartPoint.Text) Then MsgBox "開始点を整数で指定してください。", vbExclamation: Exit Sub
+    startPoint = CLng(txtArrowStartPoint.Text)
+    If startPoint < 1 Then MsgBox "開始点は1以上で指定してください。", vbExclamation: Exit Sub
+    If Not IsNumeric(txtArrowWeight.Text) Then MsgBox "矢印の太さを数値で指定してください。", vbExclamation: Exit Sub
+    weight = CDbl(txtArrowWeight.Text)
+    If weight <= 0 Or weight > 10 Then MsgBox "矢印の太さは0より大きく10以下で指定してください。", vbExclamation: Exit Sub
+    If CStr(lstSeries.List(firstRow, 1)) <> CStr(lstSeries.List(secondRow, 1)) Or CStr(lstSeries.List(firstRow, 2)) <> CStr(lstSeries.List(secondRow, 2)) Then
+        MsgBox "同じグラフ内の2系列を選択してください。", vbExclamation: Exit Sub
+    End If
+    wsName = CStr(lstSeries.List(firstRow, 1)): coName = CStr(lstSeries.List(firstRow, 2))
+    Set co = GM_GetChartObject(wsName, coName)
+    If co Is Nothing Then Exit Sub
+    Set ser1 = co.Chart.SeriesCollection(CLng(lstSeries.List(firstRow, 3)))
+    Set ser2 = co.Chart.SeriesCollection(CLng(lstSeries.List(secondRow, 3)))
+    If ser1.ChartType <> xlXYScatter And ser1.ChartType <> xlXYScatterLines And ser1.ChartType <> xlXYScatterLinesNoMarkers And ser1.ChartType <> xlXYScatterSmooth And ser1.ChartType <> xlXYScatterSmoothNoMarkers Then
+        MsgBox "1つ目の系列が散布図ではありません。", vbExclamation: Exit Sub
+    End If
+    If ser2.ChartType <> xlXYScatter And ser2.ChartType <> xlXYScatterLines And ser2.ChartType <> xlXYScatterLinesNoMarkers And ser2.ChartType <> xlXYScatterSmooth And ser2.ChartType <> xlXYScatterSmoothNoMarkers Then
+        MsgBox "2つ目の系列が散布図ではありません。", vbExclamation: Exit Sub
+    End If
+    If ser1.AxisGroup <> ser2.AxisGroup Then MsgBox "2系列は同じ軸グループにしてください。", vbExclamation: Exit Sub
+    If MsgBox("選択した2系列を指定順で矢印接続しますか？既存のGraph Editor矢印は作り直します。", vbQuestion + vbYesNo) <> vbYes Then Exit Sub
+    On Error GoTo EH
+    made = GM_CreateScatterSequenceArrows(co, ser1, ser2, startPoint, mSpecialColors(1), mSpecialColors(2), mSpecialColors(3), weight, CStr(cmbAdvancedArrowStyle.Value))
+    lblStatus.Caption = "矢印を " & made & " 本作成しました。"
+    MsgBox lblStatus.Caption, vbInformation
+    Exit Sub
+EH:
+    MsgBox "矢印の作成に失敗しました。" & vbCrLf & Err.Number & " : " & Err.Description, vbExclamation
+End Sub
+
+Private Sub DeleteSelectedScatterArrows()
+    Dim i As Long, deleted As Long, wsName As String, coName As String, co As ChartObject
+    If SelectedSeriesCount = 0 Then MsgBox "矢印を削除するグラフの系列を選択してください。", vbInformation: Exit Sub
+    If MsgBox("選択した系列が含まれるグラフのGraph Editor作成矢印を削除しますか？", vbQuestion + vbYesNo) <> vbYes Then Exit Sub
+    For i = 0 To lstSeries.ListCount - 1
+        If lstSeries.Selected(i) Then
+            wsName = CStr(lstSeries.List(i, 1)): coName = CStr(lstSeries.List(i, 2))
+            Set co = GM_GetChartObject(wsName, coName)
+            If Not co Is Nothing Then deleted = deleted + GM_DeleteScatterSequenceArrows(co)
+        End If
+    Next i
+    lblStatus.Caption = "矢印を " & deleted & " 本削除しました。"
 End Sub
 
 Private Function IsLineLikeSeries(ByVal ser As Series) As Boolean
