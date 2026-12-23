@@ -161,13 +161,13 @@ Private Sub BuildInterface()
     AddLabel "lblStandard", "標準色", 265, 403, 70, 16
     BuildStandardPalette
 
-    AddActionButton "cmdRefresh", "一覧更新", 12, 485, 85
-    AddActionButton "cmdLoadSeries", "系列一覧を更新", 103, 485, 120
-    AddActionButton "cmdSelectAllCharts", "グラフ全選択", 229, 485, 95
-    AddActionButton "cmdSelectAllSeries", "系列全選択", 330, 485, 95
-    AddActionButton "cmdApply", "選択系列に適用", 431, 485, 125
-    AddActionButton "cmdClose", "閉じる", 564, 485, 80
-    AddLabel "lblStatus", "準備完了", 12, 522, 820, 35
+    AddActionButton "cmdRefresh", "一覧更新", 12, 510, 85
+    AddActionButton "cmdLoadSeries", "系列一覧を更新", 103, 510, 120
+    AddActionButton "cmdSelectAllCharts", "グラフ全選択", 229, 510, 95
+    AddActionButton "cmdSelectAllSeries", "系列全選択", 330, 510, 95
+    AddActionButton "cmdApply", "選択系列に適用", 431, 510, 125
+    AddActionButton "cmdClose", "閉じる", 564, 510, 80
+    AddLabel "lblStatus", "準備完了", 12, 547, 820, 35
 End Sub
 
 Private Sub AddLabel(ByVal nm As String, ByVal captionText As String, ByVal x As Single, ByVal y As Single, ByVal w As Single, ByVal h As Single)
