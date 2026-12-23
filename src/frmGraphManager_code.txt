@@ -116,22 +116,24 @@ Private Sub BuildInterface()
     AddCombo "cmbBorderAction", 108, 222, 78, Array("単色", "削除")
     AddText "txtBorderWeight", "1", 190, 222, 38
     AddLabel "lblBorderPt", "pt", 230, 225, 18, 18
-    AddCombo "cmbBorderStyle", 108, 250, 110, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
-    AddLabel "lblBorderTrans", "透明度%", 18, 253, 58, 18
-    AddText "txtBorderTransparency", "0", 80, 250, 42
+    AddLabel "lblBorderStyle", "線種", 18, 253, 45, 18
+    AddCombo "cmbBorderStyle", 80, 250, 138, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
+    AddLabel "lblBorderTrans", "透明度%", 18, 281, 58, 18
+    AddText "txtBorderTransparency", "0", 80, 278, 42
 
     AddLabel "lblLineGroup", "■ 線", 292, 145, 265, 18
     AddCheck "chkLineColor", "線の書式", 298, 168, 82
-    AddCombo "cmbLineMode", 382, 165, 78, Array("単色", "なし")
-    AddCheck "chkLineWeight", "太さ", 462, 168, 48
-    AddText "txtLineWeight", "1.5", 510, 165, 42
-    AddCombo "cmbLineStyle", 382, 195, 110, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
-    AddLabel "lblLineTrans", "透明度%", 298, 228, 58, 18
-    AddText "txtLineTransparency", "0", 360, 225, 42
-    AddLabel "lblArrowBegin", "始点", 410, 228, 30, 18
-    AddCombo "cmbBeginArrow", 442, 225, 78, Array("なし", "三角", "オープン", "ひし形", "丸")
-    AddLabel "lblArrowEnd", "終点", 298, 258, 30, 18
-    AddCombo "cmbEndArrow", 330, 255, 90, Array("なし", "三角", "オープン", "ひし形", "丸")
+    AddCombo "cmbLineMode", 390, 165, 90, Array("単色", "なし")
+    AddCheck "chkLineWeight", "太さ", 298, 198, 62
+    AddText "txtLineWeight", "1.5", 390, 195, 42
+    AddLabel "lblLineStyle", "線種", 298, 228, 45, 18
+    AddCombo "cmbLineStyle", 390, 225, 110, Array("実線", "点線", "破線", "一点鎖線", "二点鎖線")
+    AddLabel "lblLineTrans", "透明度%", 298, 258, 58, 18
+    AddText "txtLineTransparency", "0", 360, 255, 42
+    AddLabel "lblArrowBegin", "始点", 298, 288, 30, 18
+    AddCombo "cmbBeginArrow", 330, 285, 90, Array("なし", "三角", "オープン", "ひし形", "丸")
+    AddLabel "lblArrowEnd", "終点", 298, 318, 30, 18
+    AddCombo "cmbEndArrow", 330, 315, 90, Array("なし", "三角", "オープン", "ひし形", "丸")
 
     AddLabel "lblMarkerGroup", "■ マーカー", 572, 145, 263, 18
     AddCheck "chkMarkerStyle", "種類", 578, 168, 62
@@ -143,28 +145,28 @@ Private Sub BuildInterface()
     AddCheck "chkMarkerLine", "枠線色", 578, 258, 75
     AddLabel "lblMarkerNote", "※マーカー枠線の太さ・線種は独立指定できません", 578, 280, 255, 16
 
-    AddLabel "lblColorGroup", "■ 色の指定方法", 12, 290, 820, 18
-    AddCombo "cmbColorMode", 18, 313, 205, Array("固定色（パレット）", "任意のセルから取得", "系列の見出しセルから取得", "セル範囲から系列ごとに取得")
-    AddActionButton "cmdPickCell", "セル/範囲から取得", 228, 311, 112
-    AddActionButton "cmdOtherColor", "その他の色...", 346, 311, 100
-    AddLabel "lblColorPreview", "選択色", 454, 316, 48, 18
+    AddLabel "lblColorGroup", "■ 色の指定方法", 12, 345, 820, 18
+    AddCombo "cmbColorMode", 18, 368, 205, Array("固定色（パレット）", "任意のセルから取得", "系列の見出しセルから取得", "セル範囲から系列ごとに取得")
+    AddActionButton "cmdPickCell", "セル/範囲から取得", 228, 366, 112
+    AddActionButton "cmdOtherColor", "その他の色...", 346, 366, 100
+    AddLabel "lblColorPreview", "選択色", 454, 371, 48, 18
     Set c = Me.Controls.Add("Forms.Label.1", "lblColorSwatch")
-    c.Left = 506: c.Top = 311: c.Width = 25: c.Height = 22
+    c.Left = 506: c.Top = 366: c.Width = 25: c.Height = 22
     c.BackColor = mColor: c.BorderStyle = fmBorderStyleSingle
-    AddLabel "lblColorHelp", "範囲指定時は系列一覧の順に1色ずつ割り当て", 540, 316, 295, 18
+    AddLabel "lblColorHelp", "範囲指定時は系列一覧の順に1色ずつ割り当て", 540, 371, 295, 18
 
-    AddLabel "lblTheme", "テーマ色・濃淡", 18, 348, 120, 16
+    AddLabel "lblTheme", "テーマ色・濃淡", 18, 403, 120, 16
     BuildThemePalette
-    AddLabel "lblStandard", "標準色", 265, 348, 70, 16
+    AddLabel "lblStandard", "標準色", 265, 403, 70, 16
     BuildStandardPalette
 
-    AddActionButton "cmdRefresh", "一覧更新", 12, 465, 85
-    AddActionButton "cmdLoadSeries", "系列一覧を更新", 103, 465, 120
-    AddActionButton "cmdSelectAllCharts", "グラフ全選択", 229, 465, 95
-    AddActionButton "cmdSelectAllSeries", "系列全選択", 330, 465, 95
-    AddActionButton "cmdApply", "選択系列に適用", 431, 465, 125
-    AddActionButton "cmdClose", "閉じる", 564, 465, 80
-    AddLabel "lblStatus", "準備完了", 12, 502, 820, 35
+    AddActionButton "cmdRefresh", "一覧更新", 12, 485, 85
+    AddActionButton "cmdLoadSeries", "系列一覧を更新", 103, 485, 120
+    AddActionButton "cmdSelectAllCharts", "グラフ全選択", 229, 485, 95
+    AddActionButton "cmdSelectAllSeries", "系列全選択", 330, 485, 95
+    AddActionButton "cmdApply", "選択系列に適用", 431, 485, 125
+    AddActionButton "cmdClose", "閉じる", 564, 485, 80
+    AddLabel "lblStatus", "準備完了", 12, 522, 820, 35
 End Sub
 
 Private Sub AddLabel(ByVal nm As String, ByVal captionText As String, ByVal x As Single, ByVal y As Single, ByVal w As Single, ByVal h As Single)
@@ -200,7 +202,7 @@ Private Sub BuildThemePalette()
         baseColor = GetThemeBaseColor(ti)
         For vi = 0 To 4
             AddColorSwatch "clrTheme_" & ti & "_" & vi, TintColor(baseColor, CDbl(factors(vi))), _
-                18 + (ti - 1) * 18, 370 + vi * 14, 16, 12
+                18 + (ti - 1) * 18, 425 + vi * 14, 16, 12
         Next vi
     Next ti
 End Sub
@@ -208,7 +210,7 @@ End Sub
 Private Sub BuildStandardPalette()
     Dim i As Long
     For i = 1 To 10
-        AddColorSwatch "clrStandard_" & i, GetStandardColor(i), 265 + (i - 1) * 18, 370, 16, 14
+        AddColorSwatch "clrStandard_" & i, GetStandardColor(i), 265 + (i - 1) * 18, 425, 16, 14
     Next i
 End Sub
 
